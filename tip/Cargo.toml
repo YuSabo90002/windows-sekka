@@ -1,0 +1,37 @@
+[package]
+name = "sekka-tip"
+description = "The Sekka TSF text service (TIP) for Windows: a thin client of the dictionary server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[lib]
+name = "sekka_tip"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+sekka-protocol.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Win32_Graphics_Gdi",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Ole",
+    "Win32_System_Registry",
+    "Win32_System_Variant",
+    "Win32_UI_Accessibility",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_TextServices",
+    "Win32_UI_WindowsAndMessaging",
+] }
+# The `#[implement]` macro of the windows crate names this crate directly.
+windows-core = "=0.62.2"
+
+[dev-dependencies]
+# The tests run the TIP's decisions against a real server and write a small
+# master dictionary for it; the TIP itself links neither.
+sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.14.0" }
+sekka-server = { path = "../server" }

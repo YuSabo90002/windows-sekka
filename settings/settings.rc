@@ -1,0 +1,76 @@
+// SPDX-FileCopyrightText: 2026 yuta <yusabo90002@gmail.com>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Resources of sekka-settings.exe: the settings dialog and the application
+// manifest. The file is UTF-8; the pragma tells rc.exe so.
+#pragma code_page(65001)
+
+#include <windows.h>
+
+// The dialog template id; IDD_SETTINGS in src/lib.rs must match.
+#define IDD_SETTINGS 100
+
+// Control ids; the IDC_ constants in src/dialog.rs must match.
+#define IDC_DICTIONARY_PATH 1001
+#define IDC_USER_DICTIONARY_PATH 1002
+#define IDC_TRIGGER_KEYS 1003
+#define IDC_TRIGGER_ADD 1004
+#define IDC_TRIGGER_REMOVE 1005
+#define IDC_SANDS 1006
+#define IDC_STICKY_KEY 1007
+#define IDC_STICKY_SET 1008
+#define IDC_STICKY_CLEAR 1009
+#define IDC_HINT_KEY 1010
+#define IDC_HINT_SET 1011
+#define IDC_HINT_CLEAR 1012
+#define IDC_SELECTION_HOMEROW 1013
+#define IDC_SELECTION_DIGITS 1014
+#define IDC_LAYOUT_VERTICAL 1015
+#define IDC_LAYOUT_HORIZONTAL 1016
+#define IDC_RESULT 1017
+
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
+
+// Common controls version 6, so the buttons get the current visual style.
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "sekka-settings.exe.manifest"
+
+IDD_SETTINGS DIALOGEX 0, 0, 300, 262
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Sekka の設定"
+FONT 9, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "辞書のパス（空なら既定の場所）:", -1, 7, 7, 286, 9
+    EDITTEXT        IDC_DICTIONARY_PATH, 7, 17, 286, 13, ES_AUTOHSCROLL
+    LTEXT           "ユーザー辞書のパス（空なら既定の場所）:", -1, 7, 35, 286, 9
+    EDITTEXT        IDC_USER_DICTIONARY_PATH, 7, 45, 286, 13, ES_AUTOHSCROLL
+
+    LTEXT           "変換キー（1〜16個）:", -1, 7, 64, 286, 9
+    LISTBOX         IDC_TRIGGER_KEYS, 7, 74, 190, 46, LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_BORDER | WS_TABSTOP
+    PUSHBUTTON      "キーを押して追加", IDC_TRIGGER_ADD, 203, 74, 90, 14
+    PUSHBUTTON      "削除", IDC_TRIGGER_REMOVE, 203, 92, 90, 14
+
+    AUTOCHECKBOX    "SandS（Space を押したままにすると Shift）", IDC_SANDS, 7, 126, 286, 10
+
+    LTEXT           "sticky shift のキー:", -1, 7, 145, 80, 9
+    EDITTEXT        IDC_STICKY_KEY, 90, 143, 107, 13, ES_READONLY | ES_AUTOHSCROLL
+    PUSHBUTTON      "キーを押して設定", IDC_STICKY_SET, 203, 142, 64, 14
+    PUSHBUTTON      "消す", IDC_STICKY_CLEAR, 271, 142, 22, 14
+
+    LTEXT           "ヒントのキー:", -1, 7, 164, 80, 9
+    EDITTEXT        IDC_HINT_KEY, 90, 162, 107, 13, ES_READONLY | ES_AUTOHSCROLL
+    PUSHBUTTON      "キーを押して設定", IDC_HINT_SET, 203, 161, 64, 14
+    PUSHBUTTON      "消す", IDC_HINT_CLEAR, 271, 161, 22, 14
+
+    LTEXT           "選択キー:", -1, 7, 184, 80, 9
+    AUTORADIOBUTTON "asdfjkl", IDC_SELECTION_HOMEROW, 90, 183, 70, 10, WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "1234567890", IDC_SELECTION_DIGITS, 165, 183, 80, 10
+
+    LTEXT           "候補の配置:", -1, 7, 200, 80, 9
+    AUTORADIOBUTTON "縦", IDC_LAYOUT_VERTICAL, 90, 199, 70, 10, WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "横", IDC_LAYOUT_HORIZONTAL, 165, 199, 80, 10
+
+    LTEXT           "", IDC_RESULT, 7, 216, 286, 24
+    DEFPUSHBUTTON   "保存", IDOK, 186, 241, 50, 14
+    PUSHBUTTON      "閉じる", IDCANCEL, 243, 241, 50, 14
+END

@@ -1,0 +1,16 @@
+[package]
+name = "sekka-testsupport"
+description = "Test helpers for windows-sekka (the AppContainer pipe probe)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "sekka-pipe-probe"
+path = "src/main.rs"
+
+[target.'cfg(windows)'.dependencies]
+sekka-protocol.workspace = true
+windows.workspace = true

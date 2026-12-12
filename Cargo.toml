@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = ["config", "imm-probe", "protocol", "server", "settings", "testsupport", "tip", "tsf-testhost"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["yuta <yusabo90002@gmail.com>"]
+
+[workspace.dependencies]
+sekka-config = { path = "config" }
+sekka-protocol = { path = "protocol" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+windows = { version = "=0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Security_Isolation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+] }

@@ -1,0 +1,115 @@
+name: CI
+
+# windows-sekka depends on the published libsekka by its release tag (the five
+# `sekka = { git = ..., tag = ... }` lines). Cargo.lock is shared with the development
+# repository, where the sekka entry is a local path, so every job that runs cargo with
+# --locked first re-resolves the lock (`cargo update --workspace`, which updates only the
+# workspace members: the sekka entry gains the source of the published tag, and every other
+# dependency stays at its locked version).
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: windows-sekka (Rust, Windows)
+    # The x64 TIP, dictionary server and settings dialog, and the x86 TIP that 32-bit
+    # applications load. The tests start sekka-server.exe and sekka-pipe-probe.exe from
+    # target/debug, so the debug build comes before the tests. The x86 TIP and the x86
+    # IMM32 diagnostic window are built and linted on i686 only; their tests run on x64.
+    # setup.exe is built only by the Release workflow.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          components: clippy, rustfmt
+          targets: i686-pc-windows-msvc
+      - name: Resolve the published libsekka (cargo update --workspace)
+        run: cargo update --workspace
+      - name: Check that sekka comes from the published libsekka
+        shell: bash
+        run: |
+          cargo metadata --locked --format-version 1 | python -c '
+          import json, sys
+          sekka = [p for p in json.load(sys.stdin)["packages"] if p["name"] == "sekka"]
+          assert len(sekka) == 1, sekka
+          source = sekka[0]["source"] or ""
+          assert source.startswith("git+https://github.com/YuSabo90002/libsekka?tag=v"), sekka
+          print("sekka comes from", source)
+          '
+      - name: Check formatting
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Clippy (x86 TIP)
+        run: cargo clippy -p sekka-tip --lib --locked --target i686-pc-windows-msvc -- -D warnings
+      - name: Clippy (x86 IMM32 probe)
+        run: cargo clippy -p sekka-imm-probe --bins --tests --locked --target i686-pc-windows-msvc -- -D warnings
+      - name: Build (debug)
+        run: cargo build --workspace --locked
+      - name: Build (release)
+        run: cargo build --workspace --release --locked
+      - name: Build the x86 TIP (release)
+        run: cargo build -p sekka-tip --release --locked --target i686-pc-windows-msvc
+      - name: Build the x86 IMM32 probe (release)
+        run: cargo build -p sekka-imm-probe --release --locked --target i686-pc-windows-msvc
+      - name: Check that the release binaries do not import the C runtime DLLs
+        # .cargo/config.toml links the C runtime statically, because a fresh Windows has no
+        # Visual C++ Redistributable. Read the PE import tables (normal and delay-load) of
+        # the release binaries, list them in the log, and fail on any VCRUNTIME*.dll or
+        # api-ms-win-crt-*.dll import or a missing file. The x86 binaries are PE32, whose
+        # data directories start 16 bytes earlier.
+        shell: bash
+        run: |
+          python -c '
+          import re, struct, sys
+          bad = re.compile(r"^(VCRUNTIME|api-ms-win-crt-)", re.IGNORECASE)
+          failed = False
+          for path in sys.argv[1:]:
+              data = open(path, "rb").read()
+              pe = struct.unpack_from("<I", data, 0x3C)[0]
+              assert data[pe:pe + 4] == b"PE\0\0", f"{path}: not a PE file"
+              nsec, = struct.unpack_from("<H", data, pe + 6)
+              optsize, = struct.unpack_from("<H", data, pe + 20)
+              opt = pe + 24
+              magic, = struct.unpack_from("<H", data, opt)
+              dirs = opt + (112 if magic == 0x20B else 96)
+              secs = [struct.unpack_from("<IIII", data, opt + optsize + 40 * i + 8) for i in range(nsec)]
+              def off(rva):
+                  for vsize, va, rsize, raw in secs:
+                      if va <= rva < va + max(vsize, rsize):
+                          return rva - va + raw
+                  raise ValueError(f"{path}: RVA {rva:#x} is in no section")
+              names = []
+              # Directory 1 is the import table (20-byte entries, name RVA at 12);
+              # directory 13 is the delay-load import table (32-byte entries, name RVA at 4).
+              for index, size, name_at in ((1, 20, 12), (13, 32, 4)):
+                  rva, = struct.unpack_from("<I", data, dirs + 8 * index)
+                  if not rva:
+                      continue
+                  o = off(rva)
+                  while any(data[o:o + size]):
+                      n = off(struct.unpack_from("<I", data, o + name_at)[0])
+                      names.append(data[n:data.index(b"\0", n)].decode("ascii"))
+                      o += size
+              print(f"{path} imports:", *names, sep="\n  ")
+              dynamic = [n for n in names if bad.match(n)]
+              if dynamic:
+                  print(f"::error::{path} links the C runtime dynamically: {dynamic}")
+                  failed = True
+          sys.exit(1 if failed else 0)
+          ' target/release/sekka_tip.dll target/release/sekka-server.exe \
+            target/release/sekka-settings.exe \
+            target/i686-pc-windows-msvc/release/sekka_tip.dll \
+            target/i686-pc-windows-msvc/release/sekka-imm-probe.exe
+      - name: Test
+        # --show-output keeps the AppContainer probe's report in the log.
+        run: cargo test --workspace --locked -- --show-output

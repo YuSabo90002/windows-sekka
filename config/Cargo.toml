@@ -1,0 +1,16 @@
+[package]
+name = "sekka-config"
+description = "The Sekka settings file for Windows: read, checked and written"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[lib]
+name = "sekka_config"
+
+[dependencies]
+sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.14.0" }
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,14 @@
+# Cargo settings for windows-sekka, also used when the subtree builds on its own.
+#
+# Link the MSVC C runtime statically. A fresh Windows 11 install has no Visual C++
+# Redistributable, so a TIP or server that imports VCRUNTIME140.dll and the
+# api-ms-win-crt-* DLLs fails to load there (regsvr32 reports that the module could
+# not be found). Each Windows target needs its own table: x86_64 for the x64 TIP and
+# the server, i686 for the x86 TIP that 32-bit applications load. The tables are
+# scoped to the Windows targets, so host builds and tests on Linux are unaffected.
+# Do not set [build] rustflags or RUSTFLAGS: either one replaces these target tables.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.i686-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

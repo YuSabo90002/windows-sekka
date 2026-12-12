@@ -1,0 +1,23 @@
+[package]
+name = "sekka-server"
+description = "The per-user Sekka dictionary server for Windows"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[lib]
+name = "sekka_server"
+
+[[bin]]
+name = "sekka-server"
+path = "src/main.rs"
+
+[dependencies]
+sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.14.0" }
+sekka-config.workspace = true
+sekka-protocol.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows.workspace = true
