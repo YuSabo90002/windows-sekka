@@ -33,5 +33,5 @@ windows-core = "=0.62.2"
 [dev-dependencies]
 # The tests run the TIP's decisions against a real server and write a small
 # master dictionary for it; the TIP itself links neither.
-sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.14.0" }
+sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.15.0" }
 sekka-server = { path = "../server" }
