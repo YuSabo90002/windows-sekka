@@ -23,13 +23,15 @@ pub const SHIFT: u32 = 0x1;
 pub const CTRL: u32 = 0x4;
 
 /// The key table of fcitx5-sekka's docs/usage.md: what is typed before Ctrl-J,
-/// and the preedit Ctrl-J leaves
-pub const KEYSTROKE_TABLE: [(&str, &str); 5] = [
+/// and the preedit Ctrl-J leaves (the last two rows are symbol rules)
+pub const KEYSTROKE_TABLE: [(&str, &str); 7] = [
     ("kanji", "かんじ"),
     ("Kanji", "漢字"),
     ("kanJi", "感じ"),
     ("OkonaU", "行う"),
     ("KAnji", "漢字"),
+    ("zk", "↑"),
+    ("c1", "①"),
 ];
 
 /// A scratch folder with a small master dictionary, removed on drop
