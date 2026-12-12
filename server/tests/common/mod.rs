@@ -22,8 +22,8 @@ pub const CALL_TIMEOUT: Duration = Duration::from_secs(5);
 pub const SHIFT: u32 = 0x1;
 pub const CTRL: u32 = 0x4;
 
-/// fcitx5-sekka's README key table: what is typed before Ctrl-J, and the
-/// preedit Ctrl-J leaves
+/// The key table of fcitx5-sekka's docs/usage.md: what is typed before Ctrl-J,
+/// and the preedit Ctrl-J leaves
 pub const KEYSTROKE_TABLE: [(&str, &str); 5] = [
     ("kanji", "かんじ"),
     ("Kanji", "漢字"),
@@ -103,8 +103,8 @@ pub const REGISTRATION_HEADWORDS: [(&str, &[&str]); 4] = [
     ("いし", &["石"]),
 ];
 
-/// Writes the headwords the README key table converts with, the ones the
-/// candidate window tests page, narrow and reselect with, and the ones word
+/// Writes the headwords the docs/usage.md key table converts with, the ones
+/// the candidate window tests page, narrow and reselect with, and the ones word
 /// registration is tried with
 fn write_master_dict(path: &Path) {
     let words = |list: &[&str]| list.iter().map(|w| DictEntry::new(*w)).collect::<Vec<_>>();

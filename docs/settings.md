@@ -1,5 +1,7 @@
 # windows-sekka の設定
 
+[English version](settings.en.md)
+
 Windows 版 Sekka の設定は、設定ファイル `%APPDATA%\Sekka\config.json` に入っている。設定のダイアログ
 `sekka-settings.exe` で編集するか、ファイルを手で書く。項目は fcitx5-sekka と同じ8つで、名前と既定値も
 同じ。
@@ -7,6 +9,9 @@ Windows 版 Sekka の設定は、設定ファイル `%APPDATA%\Sekka\config.json
 設定ファイルを読むのは辞書サーバ（`sekka-server.exe`）だけで、TIP（`sekka_tip.dll`）は読まない。TIP は
 候補の配置などをサーバの応答で受け取る。ダイアログとサーバは、設定の値をログ・ほかのファイル・
 ネットワークに出さない（ダイアログが書くのは `config.json` とその一時ファイルだけ）。
+
+スタートメニューの「Sekka の設定」で設定のダイアログを開き、項目を変えて「保存」を押す。保存すると、
+開いたままのアプリでも次の打鍵から効く（選択キーと候補の配置は次に開く候補ウィンドウから）。
 
 ## 項目と既定値
 
@@ -22,11 +27,11 @@ Windows 版 Sekka の設定は、設定ファイル `%APPDATA%\Sekka\config.json
 | 候補の配置（`CandidateLayout`） | 候補ウィンドウの並び | `Vertical`（縦）。`Horizontal`（横）も選べる |
 
 SandS・sticky shift・ヒントのキー・選択キー・候補の配置の振る舞いは fcitx5-sekka と同じ。詳しくは
-fcitx5-sekka の README の次の節を見る。
+fcitx5-sekka の docs/usage.md・docs/settings.md の次の節を見る。
 
-- [SandS と sticky shift](https://github.com/YuSabo90002/fcitx5-sekka#sands-と-sticky-shift)
-- [ヒントによる候補の絞り込み](https://github.com/YuSabo90002/fcitx5-sekka#ヒントによる候補の絞り込み)
-- [設定](https://github.com/YuSabo90002/fcitx5-sekka#設定)
+- [SandS と sticky shift](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/usage.md#sands-と-sticky-shift)
+- [ヒントによる候補の絞り込み](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/usage.md#ヒントによる候補の絞り込み)
+- [設定](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/settings.md#設定)
 
 Windows で違うのは次のところ。
 

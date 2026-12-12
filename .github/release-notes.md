@@ -21,7 +21,7 @@ The hash must match the value in `SHA256SUMS` (letter case aside).
 
 ## Unsigned binaries
 
-The installer and the binaries in it are not code-signed. Windows may warn about the download or about running setup.exe. The section "Unsigned binaries and warnings" of the README (https://github.com/YuSabo90002/windows-sekka/blob/master/README.en.md) describes how to get past the warning for this file only, and why the installer cannot be used where Smart App Control is on.
+The installer and the binaries in it are not code-signed. Windows may warn about the download or about running setup.exe. The section "Unsigned binaries and warnings" of docs/install.en.md (https://github.com/YuSabo90002/windows-sekka/blob/master/docs/install.en.md#unsigned-binaries-and-warnings) describes how to get past the warning for this file only, and why the installer cannot be used where Smart App Control is on.
 
 ## License
 
