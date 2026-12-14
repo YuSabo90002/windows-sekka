@@ -6,6 +6,8 @@
 // so its index is 0; register.rs passes the DLL and index 0 as the icon of the
 // language profile (the icon of Sekka in the list of input methods).
 
+#include <windows.h>
+
 LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
 
 1 ICON "..\\assets\\sekka.ico"
