@@ -11,6 +11,6 @@ publish = false
 name = "sekka_config"
 
 [dependencies]
-sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.15.0" }
+sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.16.0" }
 serde.workspace = true
 serde_json.workspace = true
