@@ -1,0 +1,11 @@
+// SPDX-FileCopyrightText: 2026 yuta <yusabo90002@gmail.com>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Resources of sekka_tip.dll: the Sekka icon. It is the only icon in the DLL,
+// so its index is 0; register.rs passes the DLL and index 0 as the icon of the
+// language profile (the icon of Sekka in the list of input methods).
+
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
+
+1 ICON "..\\assets\\sekka.ico"

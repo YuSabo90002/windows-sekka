@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Embeds `settings.rc` (the settings dialog and the application manifest)
-//! into `sekka-settings.exe`.
+//! Embeds `settings.rc` (the settings dialog, the Sekka icon and the
+//! application manifest) into `sekka-settings.exe`.
 //!
 //! Only a Windows target gets the resources. On a Windows host the build fails
 //! when they cannot be compiled, so an executable without its dialog is never
@@ -18,6 +18,7 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=settings.rc");
     println!("cargo:rerun-if-changed=sekka-settings.exe.manifest");
+    println!("cargo:rerun-if-changed=../assets/sekka.ico");
 
     if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;

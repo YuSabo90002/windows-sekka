@@ -32,3 +32,6 @@ pub mod reload;
 
 /// The resource id of the settings dialog template in `settings.rc`
 pub const IDD_SETTINGS: u16 = 100;
+
+/// The resource id of the Sekka icon in `settings.rc`
+pub const IDI_SEKKA: u16 = 1;

@@ -52,6 +52,10 @@ OutputBaseFilename=sekka-{#AppVersion}-setup
 ; the next restart.
 CloseApplications=no
 UninstallDisplayName=Sekka
+; The Sekka icon for setup.exe, and for Sekka in the list of installed apps
+; (taken from the settings executable, which carries the same icon).
+SetupIconFile={#SourceDir}\assets\sekka.ico
+UninstallDisplayIcon={app}\sekka-settings.exe
 
 [Languages]
 Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"

@@ -31,6 +31,12 @@
 
 LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
 
+// The Sekka icon: the icon of sekka-settings.exe in Explorer and the Start
+// menu, and of the dialog's title bar and taskbar button. IDI_SEKKA in
+// src/lib.rs must match.
+#define IDI_SEKKA 1
+IDI_SEKKA ICON "..\\assets\\sekka.ico"
+
 // Common controls version 6, so the buttons get the current visual style.
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "sekka-settings.exe.manifest"
 

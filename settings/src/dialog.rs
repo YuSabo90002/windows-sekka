@@ -18,7 +18,7 @@
 //! Every window procedure here catches panics, so none reaches Windows.
 
 use crate::capture::{self, Outcome, RawKey};
-use crate::{form, reload, IDD_SETTINGS};
+use crate::{form, reload, IDD_SETTINGS, IDI_SEKKA};
 use sekka_config::{CandidateLayout, Settings};
 use std::cell::Cell;
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -34,11 +34,13 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    DialogBoxParamW, EndDialog, GetDlgItem, GetDlgItemTextW, GetParent, GetWindowTextLengthW,
-    MessageBoxW, SendDlgItemMessageW, SetDlgItemTextW, DLGC_WANTALLKEYS, IDCANCEL, IDOK,
+    DialogBoxParamW, EndDialog, GetDlgItem, GetDlgItemTextW, GetParent, GetSystemMetrics,
+    GetWindowTextLengthW, LoadImageW, MessageBoxW, SendDlgItemMessageW, SendMessageW,
+    SetDlgItemTextW, DLGC_WANTALLKEYS, ICON_BIG, ICON_SMALL, IDCANCEL, IDOK, IMAGE_ICON,
     LB_ADDSTRING, LB_DELETESTRING, LB_GETCOUNT, LB_GETCURSEL, LB_GETTEXT, LB_GETTEXTLEN,
-    LB_RESETCONTENT, MB_ICONERROR, MB_OK, WM_CHAR, WM_CLOSE, WM_COMMAND, WM_DEADCHAR,
-    WM_GETDLGCODE, WM_INITDIALOG, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_NCDESTROY, WM_SYSCHAR,
+    LB_RESETCONTENT, LR_SHARED, MB_ICONERROR, MB_OK, SM_CXICON, SM_CXSMICON, SM_CYICON,
+    SM_CYSMICON, SYSTEM_METRICS_INDEX, WM_CHAR, WM_CLOSE, WM_COMMAND, WM_DEADCHAR, WM_GETDLGCODE,
+    WM_INITDIALOG, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_NCDESTROY, WM_SETICON, WM_SYSCHAR,
     WM_SYSDEADCHAR, WM_SYSKEYDOWN, WM_SYSKEYUP,
 };
 
@@ -183,8 +185,10 @@ fn handle(dialog: HWND, msg: u32, wparam: WPARAM, _lparam: LPARAM) -> isize {
     }
 }
 
-/// Subclasses the "press a key" buttons and shows the settings file
+/// Sets the Sekka icon, subclasses the "press a key" buttons and shows the
+/// settings file
 fn init(dialog: HWND) {
+    set_icons(dialog);
     for id in [IDC_TRIGGER_ADD, IDC_STICKY_SET, IDC_HINT_SET] {
         if let Some(button) = item(dialog, id) {
             // SAFETY: `button` is a control of this dialog on this thread, and
@@ -204,6 +208,49 @@ fn init(dialog: HWND) {
         None => {
             write_form(dialog, &Settings::default());
             set_result(dialog, form::NO_APPDATA_LINE);
+        }
+    }
+}
+
+/// Gives the dialog the Sekka icon in the title bar (small) and the taskbar
+/// and Alt+Tab (big). A dialog has no class icon, so without this the window
+/// would show the default one. A missing icon only leaves the default.
+fn set_icons(dialog: HWND) {
+    // SAFETY: a null module name asks for this executable's own handle.
+    let Ok(module) = (unsafe { GetModuleHandleW(None) }) else {
+        return;
+    };
+    // MAKEINTRESOURCEW: an integer id in the low word of the pointer.
+    let name = PCWSTR(usize::from(IDI_SEKKA) as *const u16);
+    let sizes: [(u32, SYSTEM_METRICS_INDEX, SYSTEM_METRICS_INDEX); 2] = [
+        (ICON_SMALL, SM_CXSMICON, SM_CYSMICON),
+        (ICON_BIG, SM_CXICON, SM_CYICON),
+    ];
+    for (kind, cx, cy) in sizes {
+        // SAFETY: `module` is this executable, which holds the icon; the name
+        // is an integer resource id. LR_SHARED: the system owns the icon, so
+        // it is never destroyed here.
+        let icon = unsafe {
+            LoadImageW(
+                Some(HINSTANCE::from(module)),
+                name,
+                IMAGE_ICON,
+                GetSystemMetrics(cx),
+                GetSystemMetrics(cy),
+                LR_SHARED,
+            )
+        };
+        if let Ok(icon) = icon {
+            // SAFETY: `dialog` is this dialog on this thread and `icon` is a
+            // valid icon handle for its lifetime (shared).
+            unsafe {
+                SendMessageW(
+                    dialog,
+                    WM_SETICON,
+                    Some(WPARAM(kind as usize)),
+                    Some(LPARAM(icon.0 as isize)),
+                );
+            }
         }
     }
 }

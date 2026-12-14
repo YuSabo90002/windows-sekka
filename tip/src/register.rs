@@ -6,12 +6,14 @@
 //!
 //! Registering adds exactly three things: the COM class key of
 //! [`CLSID_TEXT_SERVICE`], the Japanese language profile [`GUID_PROFILE`]
-//! (through `ITfInputProcessorProfileMgr::RegisterProfile`, without a mode
-//! icon) and the text service's categories. Unregistering removes exactly
-//! those. Nothing here activates the profile, makes it the default input
-//! method, or touches another input method's profile.
+//! (through `ITfInputProcessorProfileMgr::RegisterProfile`, with the Sekka
+//! icon of the DLL itself and without a mode icon) and the text service's
+//! categories. Unregistering removes exactly those. Nothing here activates the
+//! profile, makes it the default input method, or touches another input
+//! method's profile.
 
 use crate::{CLSID_TEXT_SERVICE, DISPLAY_NAME, GUID_PROFILE, LANGID_JAPANESE};
+use std::os::windows::ffi::OsStrExt;
 use std::path::Path;
 use windows::core::{GUID, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, WIN32_ERROR};
@@ -44,6 +46,10 @@ const CATEGORIES: [GUID; 5] = [
     GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
 ];
 
+/// The index of the profile icon among the icons of the DLL: `tip.rc` holds
+/// exactly one icon
+const PROFILE_ICON_INDEX: u32 = 0;
+
 /// Registers the text service whose DLL is at `dll`
 pub(crate) fn register(dll: &Path) -> windows::core::Result<()> {
     register_com_class(dll)?;
@@ -52,16 +58,18 @@ pub(crate) fn register(dll: &Path) -> windows::core::Result<()> {
     let profiles: ITfInputProcessorProfileMgr =
         unsafe { CoCreateInstance(&CLSID_TF_InputProcessorProfiles, None, CLSCTX_INPROC_SERVER) }?;
     let name: Vec<u16> = DISPLAY_NAME.encode_utf16().collect();
-    // SAFETY: the GUIDs are constants and the name outlives the call. No icon
-    // file (no mode icon), no substitute layout, enabled by default, no flags.
+    let icon_file: Vec<u16> = dll.as_os_str().encode_wide().collect();
+    // SAFETY: the GUIDs are constants and the name and the icon file outlive
+    // the call. The icon is the first (and only) icon of this DLL (`tip.rc`);
+    // there is no mode icon, no substitute layout, enabled by default, no flags.
     unsafe {
         profiles.RegisterProfile(
             &CLSID_TEXT_SERVICE,
             LANGID_JAPANESE,
             &GUID_PROFILE,
             &name,
-            &[],
-            0,
+            &icon_file,
+            PROFILE_ICON_INDEX,
             HKL::default(),
             0,
             true,
