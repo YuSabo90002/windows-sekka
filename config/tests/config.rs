@@ -9,8 +9,8 @@
 //! temporary file, so a reader sees a whole file before or after a save.
 
 use sekka_config::{
-    check, load, parse_key, save, to_json, CandidateLayout, Item, Loaded, SelectionKeys, Settings,
-    FILE_NAME,
+    check, load, parse_key, save, selection_keys_valid, to_json, CandidateLayout, Item, Loaded,
+    Settings, DEFAULT_SELECTION_KEYS, FILE_NAME,
 };
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -151,9 +151,27 @@ fn e13_an_invalid_item_alone_takes_its_default_and_is_told() {
             Item::StickyShiftKey,
         ),
         (
-            r#"{"SelectionKeys": "qwerty"}"#.to_string(),
+            r#"{"SelectionKeys": "QWERTY"}"#.to_string(),
             Item::SelectionKeys,
         ),
+        (
+            r#"{"SelectionKeys": "as df"}"#.to_string(),
+            Item::SelectionKeys,
+        ),
+        (
+            r#"{"SelectionKeys": "asda"}"#.to_string(),
+            Item::SelectionKeys,
+        ),
+        (
+            r#"{"SelectionKeys": "abcdefghijk"}"#.to_string(),
+            Item::SelectionKeys,
+        ),
+        (r#"{"SelectionKeys": ""}"#.to_string(), Item::SelectionKeys),
+        (
+            r#"{"SelectionKeys": "あい"}"#.to_string(),
+            Item::SelectionKeys,
+        ),
+        (r#"{"SelectionKeys": 7}"#.to_string(), Item::SelectionKeys),
         (
             r#"{"CandidateLayout": "Diagonal"}"#.to_string(),
             Item::CandidateLayout,
@@ -175,7 +193,7 @@ fn e13_an_invalid_item_alone_takes_its_default_and_is_told() {
     );
     assert_eq!(loaded.invalid, [Item::TriggerKey, Item::HintKey]);
     assert!(loaded.settings.sands);
-    assert_eq!(loaded.settings.selection_keys, SelectionKeys::Digits);
+    assert_eq!(loaded.settings.selection_keys, "1234567890");
     assert_eq!(loaded.settings.trigger_keys, ["Control+j"]);
     assert_eq!(loaded.settings.hint_key, "semicolon");
     let notice = loaded.notice().unwrap();
@@ -243,7 +261,7 @@ fn every_item_changed() -> Settings {
         sands: true,
         sticky_shift_key: "semicolon".to_string(),
         hint_key: String::new(),
-        selection_keys: SelectionKeys::Digits,
+        selection_keys: "aoeuhtns;".to_string(),
         candidate_layout: CandidateLayout::Horizontal,
     }
 }
@@ -326,6 +344,8 @@ fn check_matches_load() {
         r#"{"StickyShiftKey": "a"}"#,
         r#"{"StickyShiftKey": "Shift+semicolon", "HintKey": "Alt+comma"}"#,
         r#"{"TriggerKey": ["Control+o", "Shift+space"], "StickyShiftKey": "semicolon"}"#,
+        r#"{"SelectionKeys": "ASDF"}"#,
+        r#"{"SelectionKeys": "asdfjkl;", "HintKey": "Ctrl+;"}"#,
     ];
     for text in cases {
         let loaded = scratch.load_text(text);
@@ -340,6 +360,9 @@ fn check_matches_load() {
         }
         if let Some(key) = object.get("HintKey") {
             raw.hint_key = key.as_str().unwrap().to_string();
+        }
+        if let Some(keys) = object.get("SelectionKeys") {
+            raw.selection_keys = keys.as_str().unwrap().to_string();
         }
         assert_eq!(check(&raw), loaded.invalid, "{text}");
     }
@@ -368,7 +391,7 @@ fn check_to_json_writes_the_eight_names() {
     });
     assert_eq!(value, expected);
     let changed: serde_json::Value = serde_json::from_str(&to_json(&every_item_changed())).unwrap();
-    assert_eq!(changed["SelectionKeys"], "1234567890");
+    assert_eq!(changed["SelectionKeys"], "aoeuhtns;");
     assert_eq!(changed["CandidateLayout"], "Horizontal");
     assert_eq!(
         changed["TriggerKey"],
@@ -399,4 +422,36 @@ fn check_parse_key_reads_fcitx5_key_strings() {
     assert_eq!(parse_key("Ctrl+;"), None);
     assert_eq!(parse_key("Control+"), None);
     assert_eq!(parse_key("a\0b"), None);
+}
+
+#[test]
+fn e13_selection_keys_are_a_string_with_symbols() {
+    let scratch = Scratch::new("e13-selection-keys");
+    for keys in [
+        "asdfjkl",
+        "1234567890",
+        "aoeuhtns",
+        "asdfjkl;",
+        ";:,./",
+        "qwerty",
+    ] {
+        let text = serde_json::json!({ "SelectionKeys": keys }).to_string();
+        let loaded = scratch.load_text(&text);
+        assert!(loaded.invalid.is_empty(), "{keys}: {loaded:?}");
+        assert_eq!(loaded.settings.selection_keys, keys);
+        assert!(selection_keys_valid(keys), "{keys}");
+        // Written back as the same string
+        let written: serde_json::Value = serde_json::from_str(&to_json(&loaded.settings)).unwrap();
+        assert_eq!(written["SelectionKeys"], keys);
+    }
+    // An invalid value takes the default and is told.
+    let loaded = scratch.load_text(r#"{"SelectionKeys": "ASDF"}"#);
+    assert_eq!(loaded.invalid, [Item::SelectionKeys]);
+    assert_eq!(loaded.settings.selection_keys, DEFAULT_SELECTION_KEYS);
+    assert_eq!(DEFAULT_SELECTION_KEYS, "asdfjkl");
+    let notice = loaded.notice().unwrap();
+    assert!(notice.contains("SelectionKeys"), "{notice}");
+    for keys in ["", "ASDF", "as df", "asda", "abcdefghijk", "あ", "a\0"] {
+        assert!(!selection_keys_valid(keys), "{keys:?}");
+    }
 }

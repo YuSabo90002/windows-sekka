@@ -105,9 +105,11 @@ impl Session {
         let (keysym, modifiers) = parse_key(&settings.hint_key).unwrap_or((0, 0));
         // SAFETY: as above.
         unsafe { capi::sekka_context_set_hint_key_with_modifiers(self.ctx, keysym, modifiers) };
+        // `load` already put an invalid value back to its default (and told it),
+        // so libsekka takes these keys; symbols are allowed.
         if let Ok(keys) = CString::new(settings.selection_keys.as_str()) {
             // SAFETY: as above; `keys` is NUL-terminated and outlives the call.
-            unsafe { capi::sekka_context_set_selection_keys(self.ctx, keys.as_ptr()) };
+            unsafe { capi::sekka_context_set_selection_keys_v2(self.ctx, keys.as_ptr()) };
         }
         // SAFETY: as above.
         unsafe { capi::sekka_context_set_release_forward_as_text(self.ctx, 1) };

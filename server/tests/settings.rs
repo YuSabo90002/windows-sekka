@@ -287,6 +287,29 @@ fn selection_digits(connect: Connect<'_>) {
     assert_eq!(picked.candidates, None);
 }
 
+/// `SelectionKeys: "asdfjkl;"`: eight candidates a page, `;` labels the
+/// eighth and picks it in the window; outside the window `;` is the hint key
+/// as before. With `StickyShiftKey: "semicolon"` as well, `;` still picks in
+/// the window.
+fn selection_with_a_symbol(connect: Connect<'_>) {
+    let mut conn = open(connect);
+    keys(conn.as_mut(), &converted_with("Kou", ctrl_j()));
+    let opened = key(conn.as_mut(), ctrl_j());
+    let page = opened.candidates.expect("the window opens");
+    assert_eq!(page.candidates, KOU[..8]);
+    let labels = "asdfjkl;"
+        .chars()
+        .map(|c| format!("{c}. "))
+        .collect::<Vec<_>>();
+    assert_eq!(page.labels, labels);
+    let picked = key(conn.as_mut(), semicolon());
+    assert_eq!(picked.commit, KOU[7], "; picks the eighth candidate");
+    assert!(picked.eaten);
+    assert!(!picked.forward);
+    assert_eq!(picked.candidates, None);
+    key(conn.as_mut(), release(semicolon()));
+}
+
 /// `HintKey: ""`: no hint narrowing; `;` is an ordinary character
 fn hint_off(connect: Connect<'_>) {
     let mut conn = open(connect);
@@ -337,6 +360,9 @@ const SANDS: &str = r#"{"SandS": true}"#;
 const STICKY: &str = r#"{"StickyShiftKey": ";"}"#;
 const DIGITS: &str = r#"{"SelectionKeys": "1234567890"}"#;
 const NO_HINT: &str = r#"{"HintKey": ""}"#;
+const SYMBOL_SELECTION: &str = r#"{"SelectionKeys": "asdfjkl;"}"#;
+const SYMBOL_SELECTION_AND_STICKY: &str =
+    r#"{"SelectionKeys": "asdfjkl;", "StickyShiftKey": "semicolon"}"#;
 
 #[test]
 fn trigger_key_in_process() {
@@ -399,6 +425,24 @@ fn e8_sticky_over_the_default_hint_key_in_process() {
 #[test]
 fn selection_digits_in_process() {
     in_process("selection-in-process", DIGITS, selection_digits);
+}
+
+#[test]
+fn selection_with_a_symbol_in_process() {
+    in_process(
+        "selection-symbol-in-process",
+        SYMBOL_SELECTION,
+        selection_with_a_symbol,
+    );
+}
+
+#[test]
+fn selection_with_a_symbol_and_sticky_in_process() {
+    in_process(
+        "selection-symbol-sticky-in-process",
+        SYMBOL_SELECTION_AND_STICKY,
+        selection_with_a_symbol,
+    );
 }
 
 #[test]
@@ -497,6 +541,15 @@ mod pipe {
     #[test]
     fn selection_digits_over_the_pipe() {
         over_the_pipe("selection-pipe", DIGITS, selection_digits);
+    }
+
+    #[test]
+    fn selection_with_a_symbol_over_the_pipe() {
+        over_the_pipe(
+            "selection-symbol-pipe",
+            SYMBOL_SELECTION_AND_STICKY,
+            selection_with_a_symbol,
+        );
     }
 
     #[test]

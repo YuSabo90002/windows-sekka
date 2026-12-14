@@ -25,7 +25,7 @@ are already open (the selection keys and the candidate layout from the next cand
 | SandS (`SandS`) | while Space is held, it acts as Shift | `false` (off) |
 | Sticky shift key (`StickyShiftKey`) | the one letter after this key is uppercase | empty (sticky shift off) |
 | Hint key (`HintKey`) | the key that narrows the candidates with another reading | `semicolon` (`;`) |
-| Selection keys (`SelectionKeys`) | the keys that choose a candidate in the candidate window | `asdfjkl` (7 per page). `1234567890` (the digits, 10 per page) can also be chosen |
+| Selection keys (`SelectionKeys`) | the keys that choose a candidate in the candidate window (the order is the label order, the number of characters the page size) | `asdfjkl` (7 per page). Any string of 1 to 10 lowercase letters, digits or symbols can be written (for example `1234567890`, `aoeuhtns`, `asdfjkl;`) |
 | Candidate layout (`CandidateLayout`) | the arrangement of the candidate window | `Vertical`. `Horizontal` can also be chosen |
 
 SandS, sticky shift, the hint key, the selection keys and the candidate layout behave as in
@@ -76,7 +76,10 @@ shown).
   "消す" (clear) sets it back to empty (shown as `なし`, none). Both accept only a symbol key
   without modifiers (letters, digits, Space, `Control+h` and so on are not accepted, and the
   result line gives the reason).
-- **Selection keys**: choose `asdfjkl` or `1234567890`.
+- **Selection keys**: write a string in the one-line box: 1 to 10 characters without repeats,
+  each a lowercase letter, a digit or a symbol (not an uppercase letter or a space), for example
+  `asdfjkl`, `1234567890`, `aoeuhtns`, `asdfjkl;`. An invalid value is not saved, and the result
+  line says why.
 - **Candidate layout**: choose vertical or horizontal.
 
 ### Capturing a key with "キーを押して設定"
@@ -165,7 +168,7 @@ writes this form (the values are the defaults):
 | `TriggerKey` | array of strings | 1 to 16 keys. Each is a readable key string; no empty strings |
 | `SandS` | boolean | `true` or `false` |
 | `StickyShiftKey`, `HintKey` | string | empty (none), or a symbol key without modifiers (one that libsekka accepts) |
-| `SelectionKeys` | string | `asdfjkl` or `1234567890` |
+| `SelectionKeys` | string | 1 to 10 lowercase letters, digits or symbols (not an uppercase letter or a space), without repeats (what libsekka accepts) |
 | `CandidateLayout` | string | `Vertical` or `Horizontal` |
 
 When the file does not exist, every item has its default, and no notice appears. Saving in the
@@ -176,7 +179,8 @@ dialog creates it.
 - The encoding is UTF-8. A BOM at the start is allowed.
 - Unknown names are ignored (without a notice).
 - Items not written have their defaults (without a notice).
-- An invalid item (a wrong type, an unreadable key string, a choice out of range and so on) falls
+- An invalid item (a wrong type, an unreadable key string, a choice out of range, selection keys
+  with an uppercase letter or a space and so on) falls
   back to its default, for that item only. The other items work as written.
 - Broken JSON (0 bytes, not readable as JSON, not an object) makes every item fall back to its
   default.

@@ -378,7 +378,7 @@ fn notice_invalid_values(fixture: &Fixture, connect: Connect<'_>) {
     }
 
     // A choice out of range: SelectionKeys takes asdfjkl, its default.
-    let told = save_and_reload(fixture, dialog.as_mut(), r#"{"SelectionKeys": "qwerty"}"#)
+    let told = save_and_reload(fixture, dialog.as_mut(), r#"{"SelectionKeys": "QWERTY"}"#)
         .expect("the invalid SelectionKeys is told");
     assert!(told.contains("SelectionKeys"), "{told}");
     keys(tips[0].as_mut(), &converted_with("Kou", ctrl_j()));

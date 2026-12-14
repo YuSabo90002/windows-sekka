@@ -9,8 +9,8 @@
 //! the settings dialog checks and writes it; the TIP never reads it.
 //!
 //! Whether a key is accepted is libsekka's decision: key strings are read with
-//! `sekka_key_from_string`, and the sticky shift key and the hint key are tried
-//! on a throwaway libsekka context. The only libsekka calls are its C ABI.
+//! `sekka_key_from_string`, and the sticky shift key, the hint key and the
+//! selection keys are tried on a throwaway libsekka context. The only libsekka calls are its C ABI.
 //!
 //! Nothing is written anywhere but to the settings file and its temporary file
 //! in the same folder (by [`save`]).
@@ -36,31 +36,9 @@ pub fn default_path() -> Option<PathBuf> {
     Some(PathBuf::from(appdata).join("Sekka").join(FILE_NAME))
 }
 
-/// The keys that pick a candidate in the candidate window
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum SelectionKeys {
-    /// `asdfjkl`: the home row, seven candidates a page
-    #[default]
-    HomeRow,
-    /// `1234567890`: the digits, ten candidates a page
-    Digits,
-}
-
-impl SelectionKeys {
-    /// The value in the file, which is also the string libsekka takes
-    pub fn as_str(self) -> &'static str {
-        match self {
-            SelectionKeys::HomeRow => "asdfjkl",
-            SelectionKeys::Digits => "1234567890",
-        }
-    }
-
-    fn from_json(text: &str) -> Option<SelectionKeys> {
-        [SelectionKeys::HomeRow, SelectionKeys::Digits]
-            .into_iter()
-            .find(|keys| keys.as_str() == text)
-    }
-}
+/// The default keys that pick a candidate in the candidate window: the home
+/// row, seven candidates a page
+pub const DEFAULT_SELECTION_KEYS: &str = "asdfjkl";
 
 /// How the candidate window lays out the candidates
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -103,8 +81,10 @@ pub struct Settings {
     pub sticky_shift_key: String,
     /// `HintKey`: the hint key; empty is none
     pub hint_key: String,
-    /// `SelectionKeys`
-    pub selection_keys: SelectionKeys,
+    /// `SelectionKeys`: the keys that pick a candidate, in label order (1 to 10
+    /// characters, each a lowercase letter, a digit or a printable ASCII symbol,
+    /// without repeats; libsekka decides)
+    pub selection_keys: String,
     /// `CandidateLayout`
     pub candidate_layout: CandidateLayout,
 }
@@ -119,7 +99,7 @@ impl Default for Settings {
             sands: false,
             sticky_shift_key: String::new(),
             hint_key: "semicolon".to_string(),
-            selection_keys: SelectionKeys::HomeRow,
+            selection_keys: DEFAULT_SELECTION_KEYS.to_string(),
             candidate_layout: CandidateLayout::Vertical,
         }
     }
@@ -298,13 +278,10 @@ fn read_item(settings: &mut Settings, item: Item, value: &serde_json::Value) -> 
             settings.hint_key = key.clone();
             true
         }
-        (Item::SelectionKeys, Value::String(text)) => match SelectionKeys::from_json(text) {
-            Some(keys) => {
-                settings.selection_keys = keys;
-                true
-            }
-            None => false,
-        },
+        (Item::SelectionKeys, Value::String(keys)) if selection_keys_valid(keys) => {
+            settings.selection_keys = keys.clone();
+            true
+        }
         (Item::CandidateLayout, Value::String(text)) => match CandidateLayout::from_json(text) {
             Some(layout) => {
                 settings.candidate_layout = layout;
@@ -339,6 +316,9 @@ pub fn check(settings: &Settings) -> Vec<Item> {
     if !hint_key_valid(&settings.hint_key) {
         invalid.push(Item::HintKey);
     }
+    if !selection_keys_valid(&settings.selection_keys) {
+        invalid.push(Item::SelectionKeys);
+    }
     invalid
 }
 
@@ -364,6 +344,24 @@ fn hint_key_valid(key: &str) -> bool {
         // SAFETY: `ctx` is the live throwaway context of `accepted_by_libsekka`.
         unsafe { capi::sekka_context_set_hint_key_with_modifiers(ctx, keysym, modifiers) }
     })
+}
+
+/// Whether libsekka takes `keys` as the selection keys
+/// (`sekka_context_set_selection_keys_v2`, tried on a throwaway context)
+pub fn selection_keys_valid(keys: &str) -> bool {
+    let Ok(keys) = CString::new(keys) else {
+        return false;
+    };
+    let ctx = capi::sekka_context_new();
+    if ctx.is_null() {
+        return false;
+    }
+    // SAFETY: `ctx` is a live context from `sekka_context_new` and `keys` is
+    // NUL-terminated; both outlive the call.
+    let accepted = unsafe { capi::sekka_context_set_selection_keys_v2(ctx, keys.as_ptr()) } == 1;
+    // SAFETY: `ctx` came from `sekka_context_new` and is freed only here.
+    unsafe { capi::sekka_context_free(ctx) };
+    accepted
 }
 
 /// Whether `key` is empty, or can be read and `apply` (a libsekka setter tried
@@ -404,7 +402,7 @@ struct SettingsFile<'a> {
     #[serde(rename = "HintKey")]
     hint_key: &'a str,
     #[serde(rename = "SelectionKeys")]
-    selection_keys: &'static str,
+    selection_keys: &'a str,
     #[serde(rename = "CandidateLayout")]
     candidate_layout: &'static str,
 }
@@ -418,7 +416,7 @@ pub fn to_json(settings: &Settings) -> String {
         sands: settings.sands,
         sticky_shift_key: &settings.sticky_shift_key,
         hint_key: &settings.hint_key,
-        selection_keys: settings.selection_keys.as_str(),
+        selection_keys: &settings.selection_keys,
         candidate_layout: settings.candidate_layout.as_str(),
     };
     let mut json = serde_json::to_string_pretty(&file).unwrap_or_else(|_| "{}".to_string());

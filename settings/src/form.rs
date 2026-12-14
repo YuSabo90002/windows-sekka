@@ -19,6 +19,10 @@ pub const MAX_TRIGGER_KEYS: usize = 16;
 pub const NO_APPDATA_LINE: &str =
     "環境変数 APPDATA が無いので、設定（config.json）の場所が決まらず保存できません。";
 
+/// What the selection keys may be, told when they are not saved
+pub const SELECTION_KEYS_RULE: &str =
+    "選択キーは英小文字・数字・記号（大文字とスペース以外）を重ねずに1〜10文字で書きます。";
+
 /// The item's name in the dialog, followed by its name in the file
 pub fn item_label(item: Item) -> String {
     let label = match item {
@@ -70,6 +74,9 @@ pub fn invalid_line(items: &[Item]) -> String {
         line.push_str(&format!(
             "変換キーは1つ以上、{MAX_TRIGGER_KEYS}個までです。"
         ));
+    }
+    if items.contains(&Item::SelectionKeys) {
+        line.push_str(SELECTION_KEYS_RULE);
     }
     line
 }
@@ -183,7 +190,7 @@ pub fn key_from_display(text: &str) -> &str {
 mod tests {
     use super::*;
     use crate::reload::{result_line, Reload};
-    use sekka_config::{CandidateLayout, SelectionKeys};
+    use sekka_config::CandidateLayout;
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -208,7 +215,7 @@ mod tests {
         assert!(!settings.sands);
         assert_eq!(key_display(&settings.sticky_shift_key), "なし");
         assert_eq!(key_display(&settings.hint_key), "semicolon");
-        assert_eq!(settings.selection_keys, SelectionKeys::HomeRow);
+        assert_eq!(settings.selection_keys, "asdfjkl");
         assert_eq!(settings.candidate_layout, CandidateLayout::Vertical);
         // A missing file opens with the defaults and nothing to tell.
         let dir = scratch("missing");
@@ -271,6 +278,39 @@ mod tests {
     }
 
     #[test]
+    fn form_does_not_save_invalid_selection_keys() {
+        for keys in ["", "ASDF", "as df", "asda", "abcdefghijk", "あ"] {
+            let dir = scratch("selection");
+            let path = dir.join("config.json");
+            let settings = Settings {
+                selection_keys: keys.to_string(),
+                ..Settings::default()
+            };
+            let error = save(&path, &settings).unwrap_err();
+            match &error {
+                NotSaved::Invalid(items) => assert_eq!(items, &[Item::SelectionKeys], "{keys:?}"),
+                NotSaved::Io(error) => panic!("unexpected io error {error}"),
+            }
+            let line = error.line();
+            assert!(line.contains("選択キー（SelectionKeys）"), "{line}");
+            assert!(line.contains(SELECTION_KEYS_RULE), "{line}");
+            assert!(!path.exists());
+        }
+        // Symbols are saved.
+        for keys in ["asdfjkl;", "aoeuhtns", "1234567890", ";:,./"] {
+            let dir = scratch("selection-ok");
+            let path = dir.join("config.json");
+            let settings = Settings {
+                selection_keys: keys.to_string(),
+                ..Settings::default()
+            };
+            save(&path, &settings).unwrap();
+            assert_eq!(sekka_config::load(&path).settings.selection_keys, keys);
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
+    #[test]
     fn form_saves_valid_values_and_reads_them_back() {
         let dir = scratch("save");
         let path = dir.join("Sekka").join("config.json");
@@ -288,7 +328,7 @@ mod tests {
             sands: true,
             sticky_shift_key: "colon".to_string(),
             hint_key: key_from_display("なし").to_string(),
-            selection_keys: SelectionKeys::Digits,
+            selection_keys: "aoeuhtns;".to_string(),
             candidate_layout: CandidateLayout::Horizontal,
         };
         save(&path, &settings).unwrap();
@@ -306,7 +346,7 @@ mod tests {
         let path = dir.join("config.json");
         std::fs::write(
             &path,
-            r#"{"HintKey": "Control+x", "SelectionKeys": "qwer"}"#,
+            r#"{"HintKey": "Control+x", "SelectionKeys": "QWER"}"#,
         )
         .unwrap();
         let line = opening_line(&sekka_config::load(&path)).unwrap();

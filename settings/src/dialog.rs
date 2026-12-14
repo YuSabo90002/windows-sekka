@@ -19,7 +19,7 @@
 
 use crate::capture::{self, Outcome, RawKey};
 use crate::{form, reload, IDD_SETTINGS};
-use sekka_config::{CandidateLayout, SelectionKeys, Settings};
+use sekka_config::{CandidateLayout, Settings};
 use std::cell::Cell;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::process::ExitCode;
@@ -55,8 +55,7 @@ const IDC_STICKY_CLEAR: i32 = 1009;
 const IDC_HINT_KEY: i32 = 1010;
 const IDC_HINT_SET: i32 = 1011;
 const IDC_HINT_CLEAR: i32 = 1012;
-const IDC_SELECTION_HOMEROW: i32 = 1013;
-const IDC_SELECTION_DIGITS: i32 = 1014;
+const IDC_SELECTION_KEYS: i32 = 1013;
 const IDC_LAYOUT_VERTICAL: i32 = 1015;
 const IDC_LAYOUT_HORIZONTAL: i32 = 1016;
 const IDC_RESULT: i32 = 1017;
@@ -454,34 +453,20 @@ fn write_form(dialog: HWND, settings: &Settings) {
         form::key_display(&settings.sticky_shift_key),
     );
     set_text(dialog, IDC_HINT_KEY, form::key_display(&settings.hint_key));
-    let selection = match settings.selection_keys {
-        SelectionKeys::HomeRow => IDC_SELECTION_HOMEROW,
-        SelectionKeys::Digits => IDC_SELECTION_DIGITS,
-    };
+    set_text(dialog, IDC_SELECTION_KEYS, &settings.selection_keys);
     let layout = match settings.candidate_layout {
         CandidateLayout::Vertical => IDC_LAYOUT_VERTICAL,
         CandidateLayout::Horizontal => IDC_LAYOUT_HORIZONTAL,
     };
-    // SAFETY: `dialog` is this dialog, and each id range is one group of its
+    // SAFETY: `dialog` is this dialog, and the id range is one group of its
     // radio buttons.
     unsafe {
-        let _ = CheckRadioButton(
-            dialog,
-            IDC_SELECTION_HOMEROW,
-            IDC_SELECTION_DIGITS,
-            selection,
-        );
         let _ = CheckRadioButton(dialog, IDC_LAYOUT_VERTICAL, IDC_LAYOUT_HORIZONTAL, layout);
     }
 }
 
 /// The settings the controls show
 fn read_form(dialog: HWND) -> Settings {
-    let selection_keys = if checked(dialog, IDC_SELECTION_DIGITS) {
-        SelectionKeys::Digits
-    } else {
-        SelectionKeys::HomeRow
-    };
     let candidate_layout = if checked(dialog, IDC_LAYOUT_HORIZONTAL) {
         CandidateLayout::Horizontal
     } else {
@@ -494,7 +479,8 @@ fn read_form(dialog: HWND) -> Settings {
         sands: checked(dialog, IDC_SANDS),
         sticky_shift_key: form::key_from_display(&get_text(dialog, IDC_STICKY_KEY)).to_string(),
         hint_key: form::key_from_display(&get_text(dialog, IDC_HINT_KEY)).to_string(),
-        selection_keys,
+        // As typed: `form::save` refuses (and tells) a value libsekka does not take.
+        selection_keys: get_text(dialog, IDC_SELECTION_KEYS),
         candidate_layout,
     }
 }

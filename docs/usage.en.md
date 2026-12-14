@@ -60,6 +60,12 @@ digits (`1 2 3 4 5 6 7 8 9 0`) a page holds 10 candidates. When the candidate wi
 first candidate of the first page is selected (when the display was switched with Ctrl-U, Ctrl-I
 or Ctrl-K before it opened, the switched candidate is selected).
 
+The selection keys can be any string of 1 to 10 lowercase letters, digits or symbols (for example
+`aoeuhtns` or `asdfjkl;`). A symbol selection key (such as the `;` of `asdfjkl;`) picks a
+candidate only while the candidate window is open and works as before outside it. When it is the
+same character as the hint key or the sticky shift key, the selection comes first inside the
+window.
+
 The keys during reselection (while the candidate window is open) are:
 
 | Key | Action |
