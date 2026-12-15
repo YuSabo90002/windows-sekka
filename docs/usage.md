@@ -45,6 +45,8 @@ Ctrl-K でカタカナの候補に、Ctrl-L で半角英字の候補に、Ctrl-E
 など）のときは、Ctrl-J で記号になる。一覧は fcitx5-sekka の
 [記号の入力](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/usage.md#記号の入力)の節にあり、
 Windows 版でも結果は同じ。
+鉤括弧「」も、`[` だけ・`]` だけを打って Ctrl-J を押すと入る（`[` Ctrl-J `Kagi` Ctrl-J `]` Ctrl-J
+→ 「鍵」）。
 
 Ctrl-J を押してから30秒の間は、ローマ字を打つたびに、いま Ctrl-J を押したら出る第1候補がプリエディットの
 近くの小さな窓に `[日本語]` の形で出る（`Nihongo` → [日本語]、`nihongo` → [にほんご]）。30秒たつか、

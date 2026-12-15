@@ -51,6 +51,8 @@ When the preedit is just the key pair of a symbol rule (SKK's `z.` → …, `zk`
 SKKFEP's circled numbers such as `c1` → ①), Ctrl-J turns it into the symbol. The list is in the
 [Typing symbols](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/usage.en.md#typing-symbols)
 section of fcitx5-sekka, and the results are the same on Windows.
+The corner brackets 「」 are typed the same way, with `[` alone or `]` alone and Ctrl-J (`[`
+Ctrl-J `Kagi` Ctrl-J `]` Ctrl-J → 「鍵」).
 
 For 30 seconds after Ctrl-J, each time you type romaji, the first candidate that Ctrl-J would give
 right now is shown in a small window near the preedit in the form `[日本語]` (`Nihongo` →
