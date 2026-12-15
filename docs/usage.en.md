@@ -34,9 +34,15 @@ character, Enter, Tab and so on arrive after the first candidate is committed (E
 candidate commits it and inserts a newline).
 
 Right after Ctrl-J places the first candidate (the candidate window is closed), Ctrl-U switches
-the display to the hiragana candidate and Ctrl-I or Ctrl-K to the katakana candidate, without
-opening the candidate window (`Kanji` Ctrl-J Ctrl-K → カンジ). Nothing is committed; the switched
-word is committed by the next key (generated hiragana and katakana are not learned).
+the display to the hiragana candidate, Ctrl-I or Ctrl-K to the katakana candidate, Ctrl-L to the
+half-width alphabet candidate and Ctrl-E to the full-width alphabet candidate, without opening the
+candidate window (`Kanji` Ctrl-J Ctrl-K → カンジ). Nothing is committed; the switched word is
+committed by the next key (generated hiragana and katakana are not learned).
+
+These five keys also work while you are typing romaji, without pressing Ctrl-J. They act as Ctrl-J
+followed by the key (`Kanji` Ctrl-I → カンジ). If there is no candidate of that kind, nothing
+changes and the romaji stays as typed. While you are typing romaji these keys do not reach the
+application.
 
 Committed words are learned in the user dictionary and come first the next time you convert the
 same reading.
@@ -57,8 +63,8 @@ The candidate window appears near the preedit (below it, or above it when there 
 Each candidate is labeled with a candidate selection key (the `SelectionKeys` setting). The
 default is the home row of the keyboard, `a s d f j k l`, with 7 candidates per page. With the
 digits (`1 2 3 4 5 6 7 8 9 0`) a page holds 10 candidates. When the candidate window opens, the
-first candidate of the first page is selected (when the display was switched with Ctrl-U, Ctrl-I
-or Ctrl-K before it opened, the switched candidate is selected).
+first candidate of the first page is selected (when the display was switched with Ctrl-U, Ctrl-I,
+Ctrl-K, Ctrl-L or Ctrl-E before it opened, the switched candidate is selected).
 
 The selection keys can be any string of 1 to 10 lowercase letters, digits or symbols (for example
 `aoeuhtns` or `asdfjkl;`). A symbol selection key (such as the `;` of `asdfjkl;`) picks a

@@ -240,6 +240,24 @@ fn reselect(connect: Connect<'_>) {
     assert_display_only(&katakana, "staged Ctrl-K");
     assert_eq!(katakana.preedit, "カンジ");
     assert_eq!(katakana.candidates, None);
+
+    // On the romaji being typed, without Ctrl-J, the same keys convert it
+    // straight to that kind: Kanji Ctrl-I is Kanji Ctrl-J Ctrl-I.
+    for (name, switch, expected) in [
+        ("typed Ctrl-U", ctrl('u'), "かんじ"),
+        ("typed Ctrl-I", ctrl('i'), "カンジ"),
+        ("typed Ctrl-K", ctrl('k'), "カンジ"),
+        ("typed Ctrl-L", ctrl('l'), "Kanji"),
+        ("typed Ctrl-E", ctrl('e'), "Ｋａｎｊｉ"),
+    ] {
+        let mut conn = open(connect);
+        keys(conn.as_mut(), &typing("Kanji"));
+        let switched = key(conn.as_mut(), switch);
+        assert_display_only(&switched, name);
+        assert_eq!(switched.preedit, expected, "{name}");
+        assert_eq!(switched.candidates, None, "{name}");
+        assert_eq!(switched.state, PreeditState::Converted, "{name}");
+    }
 }
 
 /// The hint key `;` the server sets for every connection narrows the
