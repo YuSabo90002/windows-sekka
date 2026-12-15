@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/sekka.svg" width="128" alt="Sekka"></p>
+
 # windows-sekka
 
 Windows で [Sekka](https://github.com/kiyoka/sekka)（石火）の入力方式を使うための日本語入力方式。

@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/sekka.svg" width="128" alt="Sekka"></p>
+
 # windows-sekka
 
 A Japanese input method for using the [Sekka](https://github.com/kiyoka/sekka) input style on
