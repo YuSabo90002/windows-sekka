@@ -301,7 +301,8 @@ fn e2_nested_registration(connect: Connect<'_>) {
 }
 
 /// E3: Enter with the word empty does nothing and stays in registration; Ctrl-R
-/// on a conversion with okurigana (`OkonaU` Ctrl-J) does nothing
+/// on a conversion with okurigana (`OkonaU` Ctrl-J) enters registration with
+/// the stem and the okurigana joined by `*`, and Esc returns to the conversion
 fn e3_empty_enter_and_okurigana(connect: Connect<'_>) {
     let mut conn = open(connect);
     begin(conn.as_mut());
@@ -315,11 +316,14 @@ fn e3_empty_enter_and_okurigana(connect: Connect<'_>) {
     let mut conn = open(connect);
     let okurigana = keys(conn.as_mut(), &converted("OkonaU"));
     assert_eq!(okurigana.preedit, "行う");
-    let refused = key(conn.as_mut(), ctrl_r());
-    assert_eq!(refused.commit, "", "Ctrl-R commits nothing");
-    assert!(!refused.forward, "Ctrl-R forwards nothing");
-    assert_eq!(refused.registration, None, "Ctrl-R does not register");
-    assert_eq!(refused.preedit, "行う", "Ctrl-R leaves the preedit");
+    let entered = key(conn.as_mut(), ctrl_r());
+    assert_display_only(&entered, "Ctrl-R on a conversion with okurigana");
+    let shown = registration(&entered);
+    assert_eq!(shown.reading, "おこな*う");
+    assert_eq!(shown.prompt, "登録 ");
+    let cancelled = key(conn.as_mut(), escape());
+    assert_eq!(cancelled.registration, None);
+    assert_eq!(cancelled.preedit, "行う", "Esc returns to the conversion");
     let committed = key(conn.as_mut(), enter());
     assert_eq!(committed.commit, "行う");
 }

@@ -105,7 +105,14 @@ the first line, the word being built and its cursor on the second). Pressing Ctr
 building it registers that part as well. Enter stores the (reading, word) pair in the user
 dictionary and commits the word to the application (no newline). The registered word becomes the
 first candidate the next time you convert that reading. Cancelling with Esc (or Ctrl-G) returns to
-the state right before Ctrl-R. Ctrl-R does nothing for a conversion with okurigana. Inside the word
+the state right before Ctrl-R.
+Ctrl-R also works for a conversion with okurigana (`ShiraBeru`, `kanJi`); the reading shows the
+stem and the okurigana joined by `*` (しら*べる). Only the stem goes into the user dictionary: when
+the word you built ends with the okurigana or with its leading part, that part is removed (調べる,
+調べ and 調 all register 調). The registered word then becomes the first candidate for any input
+with the same okurigana consonant (`ShiraBe`, `ShiraBeta`), and Enter commits the stem followed
+by the okurigana you typed (調べる).
+Inside the word
 being registered, ← → Home End move the cursor, and BackSpace and Delete delete one character.
 
 The user dictionary (`%APPDATA%\Sekka\user-dict.db`) is held by the single dictionary server, so
