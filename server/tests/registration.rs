@@ -258,6 +258,7 @@ fn e2_nested_registration(connect: Connect<'_>) {
             prompt: "せき 登録 ".to_string(),
             word: String::new(),
             cursor: 0,
+            segment: 0,
         }
     );
 

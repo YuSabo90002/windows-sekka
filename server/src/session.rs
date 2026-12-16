@@ -261,7 +261,8 @@ impl Session {
     ///
     /// `word` and `cursor` are `sekka_context_get_preedit` and
     /// `sekka_context_get_preedit_cursor_pos`, which give the word being
-    /// assembled and the cursor in it while registering.
+    /// assembled and the cursor in it while registering. An out-of-range
+    /// segment start leaves nothing marked (the segment starts at the cursor).
     fn registration(&self, word: &str, cursor: u32) -> Option<Registration> {
         // SAFETY: `self.ctx` is a live context owned by this session.
         if unsafe { capi::sekka_context_is_registering(self.ctx) } != 1 {
@@ -272,11 +273,18 @@ impl Session {
             take_string(unsafe { capi::sekka_context_get_registration_reading(self.ctx) });
         // SAFETY: as above.
         let prompt = take_string(unsafe { capi::sekka_context_get_registration_prompt(self.ctx) });
+        // SAFETY: as above.
+        let segment = unsafe { capi::sekka_context_get_registration_segment_start(self.ctx) };
+        let segment = u32::try_from(segment)
+            .ok()
+            .filter(|start| *start <= cursor)
+            .unwrap_or(cursor);
         Some(Registration {
             reading,
             prompt,
             word: word.to_string(),
             cursor,
+            segment,
         })
     }
 

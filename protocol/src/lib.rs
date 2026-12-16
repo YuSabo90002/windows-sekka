@@ -37,9 +37,10 @@ pub use sid::current_user_sid;
 /// ([`CandidatePage::layout`], [`CandidateLayout`]) and the notice of a
 /// connection after the settings were read again ([`Output::notice`]).
 /// Version 5 added stopping the server ([`Request::Stop`],
-/// [`Response::Stopping`]). The server answers any other version with
-/// [`Response::Error`].
-pub const PROTOCOL_VERSION: u32 = 5;
+/// [`Response::Stopping`]). Version 6 added the part of the word being typed
+/// or converted ([`Registration::segment`]). The server answers any other
+/// version with [`Response::Error`].
+pub const PROTOCOL_VERSION: u32 = 6;
 
 /// One Windows key event, as the TIP collects it
 ///
@@ -180,6 +181,10 @@ pub struct Registration {
     /// sekka_context_get_preedit_cursor_pos: the cursor in `word`, as a UTF-8
     /// byte offset
     pub cursor: u32,
+    /// sekka_context_get_registration_segment_start: where the part being
+    /// typed or converted starts in `word`, as a UTF-8 byte offset; that part
+    /// runs up to `cursor`
+    pub segment: u32,
 }
 
 /// The result of [`Request::ProcessKey`], [`Request::Reset`] or
@@ -472,6 +477,7 @@ mod tests {
                     prompt: "せっか せき 登録 ".to_string(),
                     word: "石𠮟".to_string(),
                     cursor: 3,
+                    segment: 3,
                 }),
                 notice: None,
             }),

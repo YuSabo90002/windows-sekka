@@ -119,6 +119,9 @@ struct Row {
     /// The cursor in `text` (UTF-16 units) for the word being registered,
     /// drawn as a vertical bar
     cursor: Option<u32>,
+    /// The start (UTF-16 units) of the part of the word being typed or
+    /// converted, which runs up to `cursor` and is underlined
+    segment: Option<u32>,
     /// Whether it is a cell of the horizontal window's row, which keeps
     /// [`CELL_INSET`] of room on each side of its text
     padded: bool,
@@ -134,6 +137,7 @@ impl Row {
             counter: false,
             prompt: false,
             cursor: None,
+            segment: None,
             padded: false,
         }
     }
@@ -369,6 +373,7 @@ fn rows(content: &Content) -> Vec<Vec<Row>> {
                 }],
                 vec![Row {
                     cursor: Some(lines.cursor),
+                    segment: Some(lines.segment),
                     ..Row::plain(&lines.word)
                 }],
             ];
@@ -614,8 +619,9 @@ extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPA
 }
 
 /// Draws the cells where the arrangement puts them, on the window colours,
-/// the selected candidate highlighted, a prompt and the page counter grey and
-/// a word's cursor as a vertical bar
+/// the selected candidate highlighted, a prompt and the page counter grey, a
+/// word's cursor as a vertical bar and the part of it being typed or
+/// converted underlined
 fn paint(hwnd: HWND) {
     let font = FONT.with(Cell::get);
     // The cells are copied out so no borrow is held while GDI runs.
@@ -638,6 +644,7 @@ fn paint(hwnd: HWND) {
                 counter,
                 prompt,
                 cursor,
+                segment,
                 padded,
                 ..
             },
@@ -685,6 +692,23 @@ fn paint(hwnd: HWND) {
                 let mut extent = SIZE::default();
                 if units > 0 {
                     let _ = GetTextExtentPoint32W(dc, &text[..units], &mut extent);
+                }
+                let start = segment
+                    .and_then(|start| usize::try_from(start).ok())
+                    .unwrap_or(units)
+                    .min(units);
+                if start < units {
+                    let mut before = SIZE::default();
+                    if start > 0 {
+                        let _ = GetTextExtentPoint32W(dc, &text[..start], &mut before);
+                    }
+                    let underline = RECT {
+                        left: (inner.left + before.cx).min(row.right - 1),
+                        top: row.bottom - ROW_GAP - 1,
+                        right: (inner.left + extent.cx).min(row.right - 1),
+                        bottom: row.bottom - ROW_GAP,
+                    };
+                    FillRect(dc, &underline, GetSysColorBrush(COLOR_WINDOWTEXT));
                 }
                 let x = (inner.left + extent.cx).min(row.right - 1);
                 let bar = RECT {

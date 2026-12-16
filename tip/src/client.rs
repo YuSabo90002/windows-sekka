@@ -108,6 +108,9 @@ pub struct RegistrationView {
     /// The cursor in `word`, in UTF-16 code units (libsekka sends a UTF-8 byte
     /// offset)
     pub cursor: u32,
+    /// Where the part being typed or converted starts in `word`, in UTF-16
+    /// code units; that part runs up to `cursor` and is underlined
+    pub segment: u32,
 }
 
 impl RegistrationView {
@@ -118,6 +121,7 @@ impl RegistrationView {
             prompt: registration.prompt.clone(),
             word: registration.word.clone(),
             cursor: utf8_to_utf16(&registration.word, registration.cursor),
+            segment: utf8_to_utf16(&registration.word, registration.segment),
         }
     }
 }

@@ -866,13 +866,14 @@ fn e14_version_error_passes_keys_and_tells_once() {
 
 // --- word registration ---
 
-/// The popup's lines while registering: the prompt `登録 `, the word and its
-/// cursor in UTF-16 units
-fn lines(word: &str, cursor: u32) -> Option<RegistrationView> {
+/// The popup's lines while registering: the prompt `登録 `, the word, the
+/// start of its part being typed or converted and its cursor, in UTF-16 units
+fn lines(word: &str, segment: u32, cursor: u32) -> Option<RegistrationView> {
     Some(RegistrationView {
         prompt: "登録 ".to_string(),
         word: word.to_string(),
         cursor,
+        segment,
     })
 }
 
@@ -915,7 +916,7 @@ fn e1_body<C: Connector>(mut client: Client<C>) {
     assert_eq!(doc.cursor, 3, "the cursor at the end of the reading");
     assert_eq!(doc.state, PreeditState::Input, "shown as being typed");
     assert_eq!(doc.text, "", "nothing committed");
-    assert_eq!(doc.view.registration, lines("", 0));
+    assert_eq!(doc.view.registration, lines("", 0, 0));
     assert_eq!(doc.view.candidates, None);
     assert_eq!(doc.view.guide, None);
     assert!(doc.notices.is_empty(), "{:?}", doc.notices);
@@ -933,17 +934,21 @@ fn registration_body<C: Connector>(mut new_client: impl FnMut() -> Client<C>) {
     type_text(&mut client, &mut doc, "Seki");
     assert_eq!(
         doc.view.registration,
-        lines("Seki", 4),
+        lines("Seki", 0, 4),
         "romaji being typed"
     );
     assert_eq!(doc.preedit, "せっか", "the composition keeps the reading");
     tsf_key(&mut client, &mut doc, ctrl_j(), "^J");
-    assert_eq!(doc.view.registration, lines("石", 1));
+    assert_eq!(doc.view.registration, lines("石", 0, 1));
     convert(&mut client, &mut doc, "Ka");
-    assert_eq!(doc.view.registration, lines("石火", 2));
+    assert_eq!(
+        doc.view.registration,
+        lines("石火", 1, 2),
+        "火 is converted"
+    );
     let (tested, eaten) = tsf_key(&mut client, &mut doc, left(), "←");
     assert!(tested && eaten, "← moves inside the word");
-    assert_eq!(doc.view.registration, lines("石火", 1), "UTF-16 cursor");
+    assert_eq!(doc.view.registration, lines("石火", 1, 1), "UTF-16 cursor");
     assert_eq!(doc.preedit, "せっか");
     assert_eq!(doc.state, PreeditState::Input);
     assert_eq!(doc.text, "");
@@ -971,11 +976,15 @@ fn registration_body<C: Connector>(mut new_client: impl FnMut() -> Client<C>) {
     let page = doc.view.candidates.clone().expect("the step's window");
     assert_eq!(page.candidates[..2], ["石", "席"]);
     assert_eq!(page.labels[..2], ["a. ", "s. "]);
-    assert_eq!(doc.view.registration, lines("石", 1));
+    assert_eq!(doc.view.registration, lines("石", 0, 1));
     let action = client.click(page.first_index + 1);
     assert!(!action.eaten);
     assert_eq!(action.edit, None, "the composition keeps the reading");
-    assert_eq!(action.view.registration, lines("席", 1));
+    assert_eq!(
+        action.view.registration,
+        lines("席", 1, 1),
+        "席 is in the word"
+    );
     assert_eq!(action.view.candidates, None, "the window closes");
     tsf_key(&mut client, &mut doc, escape(), "⎋");
 
