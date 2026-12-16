@@ -15,7 +15,7 @@ name = "sekka-server"
 path = "src/main.rs"
 
 [dependencies]
-sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.17.0" }
+sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.18.0" }
 sekka-config.workspace = true
 sekka-protocol.workspace = true
 

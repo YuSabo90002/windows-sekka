@@ -13,7 +13,7 @@ path = "src/main.rs"
 
 [target.'cfg(windows)'.dependencies]
 # The test master dictionary is written with libsekka's own writer.
-sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.17.0" }
+sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.18.0" }
 sekka-protocol.workspace = true
 # The TIP's CLSID and profile GUID, and its way of starting the server.
 sekka-tip = { path = "../tip" }
