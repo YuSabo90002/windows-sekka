@@ -1,6 +1,6 @@
 [package]
 name = "sekka-tsf-testhost"
-description = "A test host that drives the Sekka TIP through TSF (a spike, not a gate)"
+description = "A test host that drives the Sekka TIP through TSF and records its performance"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,8 +12,6 @@ name = "sekka-tsf-testhost"
 path = "src/main.rs"
 
 [target.'cfg(windows)'.dependencies]
-# The test master dictionary is written with libsekka's own writer.
-sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.18.0" }
 sekka-protocol.workspace = true
 # The TIP's CLSID and profile GUID, and its way of starting the server.
 sekka-tip = { path = "../tip" }

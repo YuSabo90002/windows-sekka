@@ -347,7 +347,6 @@ dependencies = [
 name = "sekka-tsf-testhost"
 version = "0.5.0"
 dependencies = [
- "sekka",
  "sekka-protocol",
  "sekka-tip",
  "windows",

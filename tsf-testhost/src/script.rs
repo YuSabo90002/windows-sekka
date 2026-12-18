@@ -2,18 +2,11 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! What the test host types and how it reports, on any platform
+//! What the test host types and how it reports a failure, on any platform
 //!
 //! The Windows part only sends these strokes through TSF and reads the
-//! document back; what is typed, what is expected and the `[TSF-HOST]` lines
-//! live here so they are checked on Linux too.
-
-/// How many times one invocation types the script through `ITfKeystrokeMgr`
-pub const RUNS: u32 = 5;
-
-/// How many times one invocation types the script with `SendInput` through
-/// the message loop
-pub const SENDINPUT_RUNS: u32 = 3;
+//! document back; what is typed, what is expected and the diagnostic part of
+//! a failure live here so they are checked on Linux too.
 
 /// The word the script leaves in the document
 pub const EXPECTED: &str = "漢字";
@@ -39,11 +32,6 @@ impl Stroke {
             shift: c.is_ascii_uppercase(),
             ctrl: false,
         }
-    }
-
-    /// Whether this is Enter
-    pub fn is_enter(self) -> bool {
-        self.vk == VK_RETURN
     }
 
     /// A short name for a report line
@@ -108,59 +96,8 @@ pub fn letters(word: &str) -> Vec<Stroke> {
     word.chars().map(Stroke::letter).collect()
 }
 
-/// `word` + Ctrl-J (the preedit is converted), then Enter (the conversion
-/// is committed and Enter goes on to the application)
-pub fn conversion(word: &str) -> Vec<Stroke> {
-    let mut strokes = letters(word);
-    strokes.push(CTRL_J);
-    strokes.push(ENTER);
-    strokes
-}
-
-/// `Kanji` + Ctrl-J (the preedit becomes 漢字), then Enter (漢字 is committed
-/// and Enter goes on to the application)
-pub fn script() -> Vec<Stroke> {
-    conversion("Kanji")
-}
-
-/// The lParam of a WM_KEYDOWN / WM_KEYUP for `scan_code`: a repeat count of
-/// 1, the scan code, and for a release the previous-state and transition bits
-pub fn key_lparam(scan_code: u32, is_release: bool) -> isize {
-    let mut lparam: u32 = 1 | ((scan_code & 0xFF) << 16);
-    if is_release {
-        lparam |= (1 << 30) | (1 << 31);
-    }
-    // The bits are those of a 32-bit LPARAM; it is sign-extended like Windows does.
-    lparam as i32 as isize
-}
-
 /// The outcome of one run
 pub type RunOutcome = Result<(), String>;
-
-/// The report line of run `n` (counted from 1)
-pub fn run_line(n: u32, outcome: &RunOutcome) -> String {
-    match outcome {
-        Ok(()) => format!("[TSF-HOST] run {n}: ok"),
-        Err(reason) => format!("[TSF-HOST] run {n}: fail {reason}"),
-    }
-}
-
-/// The report line of SendInput run `n` (counted from 1)
-pub fn sendinput_line(n: u32, outcome: &RunOutcome) -> String {
-    match outcome {
-        Ok(()) => format!("[TSF-HOST] sendinput {n}: ok"),
-        Err(reason) => format!("[TSF-HOST] sendinput {n}: fail {reason}"),
-    }
-}
-
-/// The last report line: the runs through `ITfKeystrokeMgr` and the runs
-/// through `SendInput` are counted together
-pub fn summary_line(runs: &[RunOutcome], sendinputs: &[RunOutcome]) -> String {
-    let all = || runs.iter().chain(sendinputs);
-    let ok = all().filter(|o| o.is_ok()).count();
-    let fail = all().count() - ok;
-    format!("[TSF-HOST] summary ok={ok} fail={fail}")
-}
 
 /// A diagnostic line: `[TSF-HOST] diag` and `key=value` pairs. Whitespace in
 /// a value becomes `_` so that each pair stays one word.
@@ -214,89 +151,23 @@ pub fn failure_diag_line(
     ])
 }
 
-/// The diagnostic line taken while a real Ctrl (SendInput) is held: what
-/// `GetKeyState`, `GetKeyboardState` and `GetAsyncKeyState` say of VK_CONTROL
-pub fn ctrl_state_diag_line(key_state: i16, keyboard_state: u8, async_key_state: i16) -> String {
-    diag_line(&[
-        ("when", "ctrl-held".to_string()),
-        ("GetKeyState", format!("{:#06x}", key_state as u16)),
-        ("GetKeyboardState", format!("{keyboard_state:#04x}")),
-        (
-            "GetAsyncKeyState",
-            format!("{:#06x}", async_key_state as u16),
-        ),
-    ])
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn the_script_types_kanji_then_ctrl_j_then_enter() {
-        let names: Vec<String> = script().into_iter().map(Stroke::name).collect();
-        assert_eq!(names, ["Shift-K", "a", "n", "j", "i", "Ctrl-J", "Enter"]);
-        assert!(script().last().is_some_and(|s| s.is_enter()));
-    }
-
-    #[test]
-    fn the_perf_words_are_twenty_ascii_words_converted_with_ctrl_j() {
+    fn the_perf_words_are_twenty_ascii_words() {
         assert_eq!(WORDS.len(), 20);
         for word in WORDS {
             assert!(word.chars().all(|c| c.is_ascii_alphabetic()), "{word}");
-            let strokes = conversion(word);
-            assert_eq!(strokes.len(), word.len() + 2);
-            assert_eq!(strokes[word.len()], CTRL_J);
-            assert!(strokes[word.len() + 1].is_enter());
+            let strokes = letters(word);
+            assert_eq!(strokes.len(), word.len());
+            assert!(strokes.iter().all(|s| !s.ctrl));
         }
-        let names: Vec<String> = conversion("OkonaU").into_iter().map(Stroke::name).collect();
-        assert_eq!(
-            names,
-            ["Shift-O", "k", "o", "n", "a", "Shift-U", "Ctrl-J", "Enter"]
-        );
-    }
-
-    #[test]
-    fn lparam_carries_the_scan_code_and_the_release_bits() {
-        assert_eq!(key_lparam(0x24, false), 0x0024_0001);
-        assert_eq!(key_lparam(0x24, true), 0xC024_0001_u32 as i32 as isize);
-        assert_eq!(key_lparam(0x1FF, false), 0x00FF_0001);
-    }
-
-    #[test]
-    fn report_lines() {
-        let outcomes = vec![Ok(()), Err("no composition".to_string()), Ok(())];
-        assert_eq!(run_line(1, &outcomes[0]), "[TSF-HOST] run 1: ok");
-        assert_eq!(
-            run_line(2, &outcomes[1]),
-            "[TSF-HOST] run 2: fail no composition"
-        );
-        assert_eq!(
-            summary_line(&outcomes, &[]),
-            "[TSF-HOST] summary ok=2 fail=1"
-        );
-        assert_eq!(summary_line(&[], &[]), "[TSF-HOST] summary ok=0 fail=0");
-    }
-
-    #[test]
-    fn sendinput_lines_are_counted_in_the_summary() {
-        let runs = vec![Ok(()), Ok(())];
-        let sendinputs = vec![
-            Err("environment: SendInput inserted 0 of 4".to_string()),
-            Ok(()),
-        ];
-        assert_eq!(
-            sendinput_line(2, &sendinputs[1]),
-            "[TSF-HOST] sendinput 2: ok"
-        );
-        assert_eq!(
-            sendinput_line(1, &sendinputs[0]),
-            "[TSF-HOST] sendinput 1: fail environment: SendInput inserted 0 of 4"
-        );
-        assert_eq!(
-            summary_line(&runs, &sendinputs),
-            "[TSF-HOST] summary ok=3 fail=1"
-        );
+        let names: Vec<String> = letters("OkonaU").into_iter().map(Stroke::name).collect();
+        assert_eq!(names, ["Shift-O", "k", "o", "n", "a", "Shift-U"]);
+        assert_eq!(CTRL_J.name(), "Ctrl-J");
+        assert_eq!(ENTER.name(), "Enter");
     }
 
     #[test]
@@ -333,18 +204,6 @@ mod tests {
         assert_eq!(
             failure_diag_line(true, &Ok(None), &Err("E_FAIL".to_string())),
             "[TSF-HOST] diag server_alive=yes hello=ok foreground_sink=fail:E_FAIL"
-        );
-    }
-
-    #[test]
-    fn diag_line_of_the_ctrl_state() {
-        assert_eq!(
-            ctrl_state_diag_line(-128, 0x80, i16::MIN),
-            "[TSF-HOST] diag when=ctrl-held GetKeyState=0xff80 GetKeyboardState=0x80 GetAsyncKeyState=0x8000"
-        );
-        assert_eq!(
-            ctrl_state_diag_line(0, 0, 0),
-            "[TSF-HOST] diag when=ctrl-held GetKeyState=0x0000 GetKeyboardState=0x00 GetAsyncKeyState=0x0000"
         );
     }
 }

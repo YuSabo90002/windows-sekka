@@ -33,21 +33,10 @@ pub const LATENCY_DROPPED: usize = 3;
 /// How many times the 20 words are converted before the memory is read
 pub const STEADY_ROUNDS: u32 = 3;
 
-/// What one invocation of the test host does
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Mode {
-    /// No arguments: the small dictionary and the `[TSF-HOST]` runs
-    Plain,
-    /// `--perf --master-dict <PATH>`: the full dictionary and the `[PERF]`
-    /// record lines
-    Perf {
-        /// The master dictionary the server opens
-        master_dict: PathBuf,
-    },
-}
-
-/// Reads the command line (without the program name)
-pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<Mode, String> {
+/// Reads the command line (without the program name): `--perf
+/// --master-dict <PATH>`, in either order; the master dictionary the server
+/// opens
+pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<PathBuf, String> {
     let mut perf = false;
     let mut master_dict = None;
     let mut args = args.into_iter();
@@ -62,10 +51,9 @@ pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<Mode, Strin
         }
     }
     match (perf, master_dict) {
-        (false, None) => Ok(Mode::Plain),
-        (true, Some(master_dict)) => Ok(Mode::Perf { master_dict }),
+        (true, Some(master_dict)) => Ok(master_dict),
         (true, None) => Err("--perf needs --master-dict <PATH>".into()),
-        (false, Some(_)) => Err("--master-dict is used only with --perf".into()),
+        (false, _) => Err("--perf is missing".into()),
     }
 }
 
@@ -420,10 +408,8 @@ mod tests {
     #[test]
     fn arguments() {
         let parse = |a: &[&str]| parse_args(a.iter().map(|s| s.to_string()));
-        assert_eq!(parse(&[]), Ok(Mode::Plain));
-        let perf = Ok(Mode::Perf {
-            master_dict: PathBuf::from("C:\\d\\master-dict.db"),
-        });
+        assert!(parse(&[]).is_err());
+        let perf = Ok(PathBuf::from("C:\\d\\master-dict.db"));
         assert_eq!(
             parse(&["--perf", "--master-dict", "C:\\d\\master-dict.db"]),
             perf
