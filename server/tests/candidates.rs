@@ -445,13 +445,13 @@ fn click_commits(connect: Connect<'_>) {
     assert_eq!(clicked.preedit, "");
 }
 
-/// E16: the server speaks version 6 only; a client of a version before (5,
-/// 4, 3, ...) gets an error, and the same connection can say hello again in
-/// version 6 and go on
+/// E16: the server speaks version 7 only; a client of a version before (6,
+/// 5, 4, ...) gets an error, and the same connection can say hello again in
+/// version 7 and go on
 fn e16_previous_version_is_refused(connect: Connect<'_>) {
-    assert_eq!(PROTOCOL_VERSION, 6);
+    assert_eq!(PROTOCOL_VERSION, 7);
     let mut conn = connect();
-    for old in [PROTOCOL_VERSION - 1, 4, 3, 2, 1] {
+    for old in [PROTOCOL_VERSION - 1, 5, 4, 3, 2, 1] {
         let refused = conn
             .call(&Request::Hello { version: old }, CALL_TIMEOUT)
             .expect("Hello is answered");
@@ -461,7 +461,7 @@ fn e16_previous_version_is_refused(connect: Connect<'_>) {
     let converted = keys(conn.as_mut(), &converted("Kanji", 1));
     assert_eq!(converted.preedit, "漢字");
 
-    // A new connection speaks version 6 from the start.
+    // A new connection speaks version 7 from the start.
     let mut fresh = open(connect);
     assert_eq!(keys(fresh.as_mut(), &typing("ka")).preedit, "ka");
 }

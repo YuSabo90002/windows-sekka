@@ -94,6 +94,9 @@ pub(crate) enum Content {
     /// A word registration: the prompt, the word with its cursor, and the
     /// innermost step's candidate page when it has one
     Registration(RegistrationView, Option<CandidatePage>),
+    /// The candidate window under one grey line: the line about deleting a
+    /// dictionary entry with Ctrl-X
+    Prompted(String, CandidatePage),
 }
 
 /// What a click on a candidate does: receives the candidate's absolute index
@@ -214,7 +217,10 @@ pub(crate) fn show(content: &Content, anchor: Rect, owner: HWND) {
         return;
     };
     let instance = HINSTANCE(module.0);
-    if matches!(content, Content::Candidates(_) | Content::Registration(..)) {
+    if matches!(
+        content,
+        Content::Candidates(_) | Content::Registration(..) | Content::Prompted(..)
+    ) {
         // The candidate window and a registration stay until they are closed.
         stop_timer();
     }
@@ -380,6 +386,14 @@ fn rows(content: &Content) -> Vec<Vec<Row>> {
             if let Some(page) = page {
                 rows.extend(candidate_lines(page));
             }
+            rows
+        }
+        Content::Prompted(line, page) => {
+            let mut rows = vec![vec![Row {
+                prompt: true,
+                ..Row::plain(line)
+            }]];
+            rows.extend(candidate_lines(page));
             rows
         }
     }

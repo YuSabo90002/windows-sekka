@@ -38,9 +38,10 @@ pub use sid::current_user_sid;
 /// connection after the settings were read again ([`Output::notice`]).
 /// Version 5 added stopping the server ([`Request::Stop`],
 /// [`Response::Stopping`]). Version 6 added the part of the word being typed
-/// or converted ([`Registration::segment`]). The server answers any other
-/// version with [`Response::Error`].
-pub const PROTOCOL_VERSION: u32 = 6;
+/// or converted ([`Registration::segment`]). Version 7 added the line about
+/// deleting a dictionary entry with Ctrl-X ([`Output::purge`]). The server
+/// answers any other version with [`Response::Error`].
+pub const PROTOCOL_VERSION: u32 = 7;
 
 /// One Windows key event, as the TIP collects it
 ///
@@ -220,6 +221,11 @@ pub struct Output {
     /// new in version 4: one line for the user, Some once per connection
     /// after a reload found a problem with the settings or the dictionaries
     pub notice: Option<String>,
+    /// new in version 7: sekka_context_get_purge_prompt, the line about
+    /// deleting a dictionary entry with Ctrl-X, as libsekka gives it; `None`
+    /// when there is none. It comes with the candidate window open, or on the
+    /// staged candidate (then without a guide), never while registering.
+    pub purge: Option<String>,
 }
 
 /// A response from the server, one per request
@@ -434,6 +440,7 @@ mod tests {
                 notice: Some(
                     "Sekka: config.json の HintKey が正しくないので既定値にしました".to_string(),
                 ),
+                purge: None,
             }),
             Response::Output(Output {
                 eaten: true,
@@ -454,6 +461,7 @@ mod tests {
                 guide: None,
                 registration: None,
                 notice: None,
+                purge: Some("削除 消す候補のキーを押す（Esc: やめる）".to_string()),
             }),
             Response::Output(Output {
                 eaten: true,
@@ -480,6 +488,7 @@ mod tests {
                     segment: 3,
                 }),
                 notice: None,
+                purge: None,
             }),
             Response::Output(Output {
                 eaten: true,

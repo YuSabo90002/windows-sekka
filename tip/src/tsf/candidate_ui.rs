@@ -43,15 +43,26 @@ use windows::Win32::UI::TextServices::{
 /// The GUID that identifies the candidate window among UI elements
 const GUID_CANDIDATE_WINDOW: GUID = GUID::from_u128(0xf6900e42_bad6_425b_8c67_2c96bc5f27a2);
 
+/// What the popup draws above the candidate page
+#[derive(Clone, Default)]
+pub(crate) enum Above {
+    /// Nothing
+    #[default]
+    Nothing,
+    /// The registration's prompt and word, while a word is being registered
+    Registration(RegistrationView),
+    /// The line about deleting a dictionary entry with Ctrl-X
+    Purge(String),
+}
+
 /// What the candidate window shows, shared by the element and the text
 /// service
 #[derive(Default)]
 struct State {
     /// The shown page, `None` while the window is closed
     page: Option<CandidatePage>,
-    /// The registration's prompt and word drawn above the page, while a word
-    /// is being registered
-    registration: Option<RegistrationView>,
+    /// What the popup draws above the page
+    above: Above,
     /// Whether the popup may be drawn (`pbShow`, or the last `Show`)
     shown: bool,
     /// Where the popup goes and who owns it
@@ -109,8 +120,9 @@ impl CandidateWindow {
     }
 
     /// Opens the window on `page`, or shows `page` in the open window, near
-    /// `anchor` and owned by `owner`; with `registration`, the popup draws
-    /// its prompt and word above the page
+    /// `anchor` and owned by `owner`; the popup draws `above` above the page
+    /// (a registration's prompt and word, or the line about deleting an
+    /// entry)
     ///
     /// The popup is drawn only when TSF lets the text service draw it.
     pub(crate) fn present(
@@ -118,7 +130,7 @@ impl CandidateWindow {
         thread_mgr: &ITfThreadMgr,
         context: &ITfContext,
         page: CandidatePage,
-        registration: Option<RegistrationView>,
+        above: Above,
         anchor: Rect,
         owner: HWND,
     ) {
@@ -127,7 +139,7 @@ impl CandidateWindow {
             let mut state = self.state.borrow_mut();
             state.flags = changes(state.page.as_ref(), &page, opening);
             state.page = Some(page);
-            state.registration = registration;
+            state.above = above;
             state.anchor = Some((anchor, owner));
             if opening || state.context.as_ref() != Some(context) {
                 // SAFETY: a live context of this thread.
@@ -210,20 +222,21 @@ fn changes(old: Option<&CandidatePage>, new: &CandidatePage, opening: bool) -> u
 /// otherwise
 fn redraw(state: &SharedState) {
     // The state is copied out so no borrow is held while Win32 runs.
-    let (page, registration, anchor, shown) = {
+    let (page, above, anchor, shown) = {
         let state = state.borrow();
         (
             state.page.clone(),
-            state.registration.clone(),
+            state.above.clone(),
             state.anchor,
             state.shown,
         )
     };
     match (page, anchor) {
         (Some(page), Some((anchor, owner))) if shown => {
-            let content = match registration {
-                Some(lines) => Content::Registration(lines, Some(page)),
-                None => Content::Candidates(page),
+            let content = match above {
+                Above::Registration(lines) => Content::Registration(lines, Some(page)),
+                Above::Purge(line) => Content::Prompted(line, page),
+                Above::Nothing => Content::Candidates(page),
             };
             popup::show(&content, anchor, owner);
         }

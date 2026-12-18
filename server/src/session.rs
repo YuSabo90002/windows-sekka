@@ -254,7 +254,17 @@ impl Session {
             guide: self.guide(),
             registration,
             notice: None,
+            purge: self.purge(),
         }
+    }
+
+    /// The line about deleting a dictionary entry with Ctrl-X, `None` when
+    /// there is none
+    fn purge(&self) -> Option<String> {
+        // SAFETY: `self.ctx` is a live context owned by this session; the
+        // returned string is freed by `take_string`.
+        let text = take_string(unsafe { capi::sekka_context_get_purge_prompt(self.ctx) });
+        (!text.is_empty()).then_some(text)
     }
 
     /// Word registration as libsekka shows it, `None` when not registering

@@ -141,6 +141,9 @@ pub struct View {
     /// The prompt and the word while a word is being registered; `None`
     /// otherwise
     pub registration: Option<RegistrationView>,
+    /// The line about deleting a dictionary entry with Ctrl-X, exactly as the
+    /// server sent it; `None` when there is none
+    pub purge: Option<String>,
 }
 
 /// What TSF must do with a key in the real stage (or with a click)
@@ -532,6 +535,7 @@ impl<C: Connector> Client<C> {
                     .map(RegistrationView::from_server),
                 candidates: output.candidates,
                 guide: output.guide,
+                purge: output.purge,
             },
         }
     }

@@ -48,7 +48,7 @@ use crate::dll::{guard, InUse};
 use crate::launch::{this_process_may_start_server, PipeConnector};
 use crate::placement::Rect;
 use crate::transitory::{self, CompartmentValue};
-use candidate_ui::CandidateWindow;
+use candidate_ui::{Above, CandidateWindow};
 use display_attr::Atoms;
 use edit::{AnchorSlot, CompositionSlot, EditSession, Op};
 use guide_ui::GuideWindow;
@@ -74,6 +74,11 @@ use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
 
 // The pure decision tests the same bit TSF defines.
 const _: () = assert!(transitory::TF_SS_TRANSITORY == TF_SS_TRANSITORY);
+
+/// How long the line about deleting the staged candidate (Ctrl-X) may stay in
+/// the guide's popup: `USER_TIMER_MAXIMUM`, so in practice until the next
+/// answer from the server replaces or removes it.
+const PURGE_LINE_MS: u32 = 0x7FFF_FFFF;
 
 /// What the service holds while it is active on a thread
 struct Active {
@@ -270,11 +275,32 @@ impl TextService_Impl {
             }
             View {
                 candidates: Some(page),
+                purge,
                 ..
             } => {
                 self.close_guide();
                 self.close_registration();
-                self.present_candidates(context, page, None, measured);
+                let above = purge.map_or(Above::Nothing, Above::Purge);
+                self.present_candidates(context, page, above, measured);
+            }
+            View {
+                purge: Some(text), ..
+            } => {
+                // The line about deleting the staged candidate (Ctrl-X) goes
+                // in the guide's one-line popup, which has no guide then. It
+                // stays until the next answer takes it away.
+                if self
+                    .candidate_window()
+                    .is_some_and(|w| w.context().is_some())
+                {
+                    self.close_candidates();
+                }
+                self.close_registration();
+                let guide = Guide {
+                    text,
+                    remaining_ms: PURGE_LINE_MS,
+                };
+                self.present_guide(context, guide, measured);
             }
             View {
                 guide: Some(guide), ..
@@ -307,7 +333,7 @@ impl TextService_Impl {
         match candidates {
             Some(page) => {
                 self.close_registration();
-                self.present_candidates(context, page, Some(lines), measured);
+                self.present_candidates(context, page, Above::Registration(lines), measured);
             }
             None => {
                 // Close only an open window: closing hides the popup the
@@ -367,7 +393,7 @@ impl TextService_Impl {
         &self,
         context: Option<&ITfContext>,
         page: CandidatePage,
-        registration: Option<RegistrationView>,
+        above: Above,
         measured: Option<Option<Rect>>,
     ) {
         let (Some(window), Some(thread_mgr)) = (self.candidate_window(), self.thread_mgr()) else {
@@ -381,7 +407,7 @@ impl TextService_Impl {
             .unwrap_or_else(|| self.locate(&context))
             .or_else(|| window.last_anchor())
             .unwrap_or_else(|| notice::fallback_anchor((!owner.is_invalid()).then_some(owner)));
-        window.present(&thread_mgr, &context, page, registration, anchor, owner);
+        window.present(&thread_mgr, &context, page, above, anchor, owner);
     }
 
     /// Shows the server's guide as it came, until its remaining time is up
