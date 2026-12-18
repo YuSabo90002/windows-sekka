@@ -31,7 +31,7 @@ jobs:
   master-dict:
     name: Master dictionary (built on Linux)
     # The installer ships a master dictionary built by the published libsekka's
-    # sekka-dict-tool, at the libsekka tag the five crates depend on, from SKK-JISYO.L at the
+    # sekka-dict-tool, at the libsekka tag the four crates depend on, from SKK-JISYO.L at the
     # commit and SHA256 pinned in installer/master-dict.sh. The dictionary format is
     # little-endian, so the Windows job uses this file as it is.
     needs: check-version
@@ -45,9 +45,9 @@ jobs:
         id: libsekka
         run: |
           tags=$(sed -nE 's|^sekka = \{ git = "https://github.com/YuSabo90002/libsekka", tag = "(v[0-9]+\.[0-9]+\.[0-9]+)" \}$|\1|p' \
-            config/Cargo.toml server/Cargo.toml settings/Cargo.toml tip/Cargo.toml tsf-testhost/Cargo.toml | sort -u)
+            config/Cargo.toml server/Cargo.toml settings/Cargo.toml tip/Cargo.toml | sort -u)
           if [ "$(printf '%s\n' "$tags" | grep -c .)" -ne 1 ]; then
-            echo "::error::the five sekka dependencies do not point to one libsekka tag: $tags"
+            echo "::error::the four sekka dependencies do not point to one libsekka tag: $tags"
             exit 1
           fi
           echo "libsekka $tags"
