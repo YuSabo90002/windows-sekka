@@ -45,6 +45,15 @@ fn keystroke_table(mut connect: impl FnMut() -> Box<dyn Transport>) {
     }
 }
 
+/// The output without the time left before the guide changes, which counts
+/// down from each answer and so differs between runs
+fn timeless(mut output: Output) -> Output {
+    if let Some(settle) = output.guide.as_mut().and_then(|g| g.settle.as_mut()) {
+        settle.after_ms = 0;
+    }
+    output
+}
+
 /// Two connections typing in turns, key by key, see exactly what each would
 /// see alone
 fn e14_connections_stay_apart(mut connect: impl FnMut() -> Box<dyn Transport>) {
@@ -56,6 +65,7 @@ fn e14_connections_stay_apart(mut connect: impl FnMut() -> Box<dyn Transport>) {
         hello(conn.as_mut());
         keys.iter()
             .map(|k| key(conn.as_mut(), *k))
+            .map(timeless)
             .collect::<Vec<_>>()
     };
     let first_alone = alone(&first_keys, &mut connect);
@@ -69,10 +79,10 @@ fn e14_connections_stay_apart(mut connect: impl FnMut() -> Box<dyn Transport>) {
     let mut second_seen = Vec::new();
     for i in 0..first_keys.len().max(second_keys.len()) {
         if let Some(k) = first_keys.get(i) {
-            first_seen.push(key(first.as_mut(), *k));
+            first_seen.push(timeless(key(first.as_mut(), *k)));
         }
         if let Some(k) = second_keys.get(i) {
-            second_seen.push(key(second.as_mut(), *k));
+            second_seen.push(timeless(key(second.as_mut(), *k)));
         }
     }
     assert_eq!(first_seen, first_alone);
