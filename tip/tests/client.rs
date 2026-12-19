@@ -713,8 +713,8 @@ fn state_follows_input_conversion_and_commit_in_process() {
 }
 
 /// SC4: after `Kanji` Ctrl-J, typing `nihongo` brings the server's guide as it
-/// is, with time left and no candidate window; Ctrl-J Ctrl-J then opens the
-/// candidate window, and the guide is gone (never both at once)
+/// is, with no candidate window; Ctrl-J Ctrl-J then opens the candidate
+/// window, and the guide is gone (never both at once)
 #[test]
 fn guide_is_the_servers_and_gives_way_to_the_candidates_in_process() {
     let fixture = Fixture::new("guide");
@@ -722,7 +722,7 @@ fn guide_is_the_servers_and_gives_way_to_the_candidates_in_process() {
     let typed = [typing_keys("Kanji"), vec![ctrl_j()], typing_keys("nihongo")].concat();
     let expected = server_output(&server, &typed)
         .guide
-        .expect("the server shows a guide while typing after Ctrl-J");
+        .expect("the server shows a guide while typing");
 
     let mut client = in_process_client(&server);
     let mut doc = Document::default();
@@ -731,12 +731,8 @@ fn guide_is_the_servers_and_gives_way_to_the_candidates_in_process() {
     type_text(&mut client, &mut doc, "nihongo");
     assert_eq!(doc.text, "漢字", "the next word commits the conversion");
     let guide = doc.view.guide.clone().expect("a guide while typing");
-    assert_eq!(guide.text, expected.text, "the server's text, unchanged");
+    assert_eq!(guide, expected, "the server's guide, unchanged");
     assert!(!guide.text.is_empty());
-    assert!(
-        guide.remaining_ms > 0 && guide.remaining_ms <= 30_000,
-        "{guide:?}"
-    );
     assert_eq!(doc.view.candidates, None, "no candidate window with it");
 
     tsf_key(&mut client, &mut doc, ctrl_j(), "^J");

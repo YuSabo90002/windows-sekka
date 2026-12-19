@@ -6,16 +6,18 @@
 //! TSF UI element (`ITfToolTipUIElement`)
 //!
 //! libsekka never shows the guide and the candidate window at once, so both
-//! use the same popup in turn. The guide is the server's text as it came, and
-//! it goes away when the server's remaining time is up: the popup's own timer
-//! hides it ([`popup::hide_after`]), and the element ends. Nothing is written
-//! into any document for that, so the timer cannot touch the text of whatever
-//! has the focus by then.
+//! use the same popup in turn. The guide is the server's text as it came.
+//! While a consonant waits for its vowel the server also says what the guide
+//! becomes once the typing stops, and when: the popup's own timer fires then
+//! ([`popup::hide_after`]), and the guide shows that text, or goes and the
+//! element ends when it is empty. Nothing is written into any document for
+//! that, so the timer cannot touch the text of whatever has the focus by then.
 //!
 //! As for the candidate window, the text service tells TSF about the guide:
 //! `BeginUIElement` when it appears, `UpdateUIElement` when its text changes,
-//! `EndUIElement` when it goes (time up, the next answer has none, the
-//! candidate window takes its place, the focus moves, the composition ends).
+//! `EndUIElement` when it goes (the typing stopped on letters Ctrl-J would
+//! leave as they are, the next answer has none, the candidate window takes its
+//! place, the focus moves, the composition ends).
 //! An application that draws it itself answers `pbShow` FALSE (or calls
 //! `Show(FALSE)`): then the popup is not drawn, and the application reads the
 //! text through `ITfToolTipUIElement::GetString`.
@@ -23,6 +25,7 @@
 use crate::dll::guard;
 use crate::placement::Rect;
 use crate::tsf::popup::{self, Content};
+use sekka_protocol::GuideSettle;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -45,8 +48,9 @@ struct State {
     shown: bool,
     /// Where the popup goes and who owns it
     anchor: Option<(Rect, HWND)>,
-    /// When the server's remaining time is up
-    until: Option<Instant>,
+    /// What the guide becomes once the typing stops, and when; `None` when
+    /// it stays as it is
+    settle: Option<(Instant, String)>,
 }
 
 type SharedState = Rc<RefCell<State>>;
@@ -85,13 +89,20 @@ impl GuideWindow {
         self.state.borrow().text.is_some()
     }
 
+    /// Whether a change of the guide is still to come (the typing has not
+    /// stopped yet)
+    pub(crate) fn is_waiting(&self) -> bool {
+        self.state.borrow().settle.is_some()
+    }
+
     /// Where the guide was placed last
     pub(crate) fn last_anchor(&self) -> Option<Rect> {
         self.state.borrow().anchor.map(|(anchor, _)| anchor)
     }
 
-    /// Shows `text` near `anchor`, owned by `owner`, until `remaining_ms` from
-    /// now, in place of the guide shown now
+    /// Shows `text` near `anchor`, owned by `owner`, in place of the guide
+    /// shown now (nothing when `text` is empty), and after `settle.after_ms`
+    /// shows `settle.text` instead
     ///
     /// The popup is drawn only when TSF lets the text service draw it; the
     /// timer runs either way.
@@ -99,16 +110,42 @@ impl GuideWindow {
         &self,
         thread_mgr: &ITfThreadMgr,
         text: String,
-        remaining_ms: u32,
+        settle: Option<GuideSettle>,
         anchor: Rect,
         owner: HWND,
     ) {
+        if text.is_empty() {
+            self.close(thread_mgr);
+        } else {
+            self.show(thread_mgr, text, anchor, owner);
+        }
+        match settle {
+            Some(settle) => {
+                {
+                    let mut state = self.state.borrow_mut();
+                    state.anchor = Some((anchor, owner));
+                    state.settle = Some((
+                        Instant::now() + Duration::from_millis(settle.after_ms.into()),
+                        settle.text,
+                    ));
+                }
+                popup::hide_after(settle.after_ms, owner);
+            }
+            None => {
+                self.state.borrow_mut().settle = None;
+                popup::stop_timer();
+            }
+        }
+    }
+
+    /// Shows `text` near `anchor`, owned by `owner`, in place of the guide
+    /// shown now, beginning or updating the UI element
+    fn show(&self, thread_mgr: &ITfThreadMgr, text: String, anchor: Rect, owner: HWND) {
         let changed = {
             let mut state = self.state.borrow_mut();
             let changed = state.text.as_deref() != Some(text.as_str());
             state.text = Some(text);
             state.anchor = Some((anchor, owner));
-            state.until = Some(Instant::now() + Duration::from_millis(remaining_ms.into()));
             changed
         };
         let manager = thread_mgr.cast::<ITfUIElementMgr>().ok();
@@ -142,24 +179,41 @@ impl GuideWindow {
             return;
         }
         redraw(&self.state);
-        popup::hide_after(remaining_ms, owner);
     }
 
     /// Takes the guide away: hides the popup (stopping its timer) and ends
-    /// the UI element; does nothing when no guide is shown
+    /// the UI element; with no guide shown, only stops a change still to come
     pub(crate) fn close(&self, thread_mgr: &ITfThreadMgr) {
-        let open = self.state.borrow().text.is_some();
+        let (open, waiting) = {
+            let state = self.state.borrow();
+            (state.text.is_some(), state.settle.is_some())
+        };
         if open {
             popup::hide();
+        } else if waiting {
+            popup::stop_timer();
         }
         *self.state.borrow_mut() = State::default();
         self.end(thread_mgr);
     }
 
-    /// The popup's timer hid the guide: forget it and end the UI element
+    /// The popup's timer fired (and hid the popup): the typing has stopped,
+    /// so the guide shows what the server said it becomes, or goes and its UI
+    /// element ends when that is empty
     pub(crate) fn expired(&self, thread_mgr: &ITfThreadMgr) {
-        *self.state.borrow_mut() = State::default();
-        self.end(thread_mgr);
+        let (settle, anchor) = {
+            let mut state = self.state.borrow_mut();
+            (state.settle.take(), state.anchor)
+        };
+        match (settle, anchor) {
+            (Some((_, text)), Some((anchor, owner))) if !text.is_empty() => {
+                self.show(thread_mgr, text, anchor, owner);
+            }
+            _ => {
+                *self.state.borrow_mut() = State::default();
+                self.end(thread_mgr);
+            }
+        }
     }
 
     /// Ends the UI element, if TSF knows it
@@ -200,19 +254,25 @@ impl ITfUIElement_Impl for ToolTip_Impl {
             let (text, anchor, until) = {
                 let mut state = self.state.borrow_mut();
                 state.shown = bshow.as_bool();
-                (state.text.clone(), state.anchor, state.until)
+                (
+                    state.text.clone(),
+                    state.anchor,
+                    state.settle.as_ref().map(|(until, _)| *until),
+                )
             };
-            let (Some(text), Some((anchor, owner)), Some(until)) = (text, anchor, until) else {
+            let (Some(text), Some((anchor, owner))) = (text, anchor) else {
                 return Ok(());
             };
             if bshow.as_bool() {
                 popup::show(&Content::Text(text), anchor, owner);
             } else {
                 // The application draws it now. Hiding stops the timer, so it
-                // is set again for the time left: the element still ends then.
+                // is set again for the time left: the guide still changes then.
                 popup::hide();
-                let left = until.saturating_duration_since(Instant::now());
-                popup::hide_after(u32::try_from(left.as_millis()).unwrap_or(u32::MAX), owner);
+                if let Some(until) = until {
+                    let left = until.saturating_duration_since(Instant::now());
+                    popup::hide_after(u32::try_from(left.as_millis()).unwrap_or(u32::MAX), owner);
+                }
             }
             Ok(())
         })

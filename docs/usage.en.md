@@ -54,10 +54,14 @@ section of fcitx5-sekka, and the results are the same on Windows.
 The corner brackets 「」 are typed the same way, with `[` alone or `]` alone and Ctrl-J (`[`
 Ctrl-J `Kagi` Ctrl-J `]` Ctrl-J → 「鍵」).
 
-For 30 seconds after Ctrl-J, each time you type romaji, the first candidate that Ctrl-J would give
-right now is shown in a small window near the preedit in the form `[日本語]` (`Nihongo` →
-[日本語], `nihongo` → [にほんご]). It disappears when the 30 seconds run out, when you press Ctrl-G,
-or when the focus moves away. Ctrl-G while typing romaji commits the romaji as it is.
+Each time you type romaji, the first candidate that Ctrl-J would give right now is shown in a small
+window near the preedit in the form `[日本語]` (`Nihongo` → [日本語], `nihongo` → [にほんご]). It
+is shown before any Ctrl-J and does not go away with time. While a consonant waits for its vowel
+(the `h` of `nihongoh`, for example), the guide stays as it was before it. If you stop typing there
+for about 0.4 seconds, it changes to what Ctrl-J would give for the input as it is. When Ctrl-J
+would only change the width of the letters (`the`, `return` and so on), nothing is shown. It
+disappears when you press Ctrl-G or when the focus moves away. Ctrl-G while typing romaji commits
+the romaji as it is.
 
 ### Reselection and the candidate window
 

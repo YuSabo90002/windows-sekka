@@ -39,9 +39,10 @@ pub use sid::current_user_sid;
 /// Version 5 added stopping the server ([`Request::Stop`],
 /// [`Response::Stopping`]). Version 6 added the part of the word being typed
 /// or converted ([`Registration::segment`]). Version 7 added the line about
-/// deleting a dictionary entry with Ctrl-X ([`Output::purge`]). The server
-/// answers any other version with [`Response::Error`].
-pub const PROTOCOL_VERSION: u32 = 7;
+/// deleting a dictionary entry with Ctrl-X ([`Output::purge`]). Version 8
+/// made the guide always on: [`Guide::settle`] replaced the time it stayed.
+/// The server answers any other version with [`Response::Error`].
+pub const PROTOCOL_VERSION: u32 = 8;
 
 /// One Windows key event, as the TIP collects it
 ///
@@ -155,13 +156,26 @@ pub struct CandidatePage {
     pub layout: CandidateLayout,
 }
 
-/// The real-time guide and how long it stays
+/// The real-time guide, and what it becomes when the typing stops
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Guide {
-    /// The guide text, as libsekka gives it (for example `"[漢字]"`)
+    /// sekka_context_get_live_guide: the guide text now, as libsekka gives it
+    /// (for example `"[漢字]"`); empty when nothing is shown until `settle`
     pub text: String,
-    /// The milliseconds left until the guide goes away
-    pub remaining_ms: u32,
+    /// new in version 8: the change that comes without a key, while a
+    /// consonant waits for its vowel; `None` when the guide stays as it is
+    pub settle: Option<GuideSettle>,
+}
+
+/// The change of the real-time guide once the typing stops
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GuideSettle {
+    /// sekka_context_live_guide_change_ms: the milliseconds from the answer
+    /// until the change
+    pub after_ms: u32,
+    /// sekka_context_get_settled_guide: what the guide shows then; empty when
+    /// it goes away
+    pub text: String,
 }
 
 /// Word registration as libsekka shows it
@@ -434,7 +448,10 @@ mod tests {
                 candidates: None,
                 guide: Some(Guide {
                     text: "[𠮟る]".to_string(),
-                    remaining_ms: 29_999,
+                    settle: Some(GuideSettle {
+                        after_ms: 399,
+                        text: String::new(),
+                    }),
                 }),
                 registration: None,
                 notice: Some(

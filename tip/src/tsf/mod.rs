@@ -75,11 +75,6 @@ use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
 // The pure decision tests the same bit TSF defines.
 const _: () = assert!(transitory::TF_SS_TRANSITORY == TF_SS_TRANSITORY);
 
-/// How long the line about deleting the staged candidate (Ctrl-X) may stay in
-/// the guide's popup: `USER_TIMER_MAXIMUM`, so in practice until the next
-/// answer from the server replaces or removes it.
-const PURGE_LINE_MS: u32 = 0x7FFF_FFFF;
-
 /// What the service holds while it is active on a thread
 struct Active {
     thread_mgr: ITfThreadMgr,
@@ -288,7 +283,7 @@ impl TextService_Impl {
             } => {
                 // The line about deleting the staged candidate (Ctrl-X) goes
                 // in the guide's one-line popup, which has no guide then. It
-                // stays until the next answer takes it away.
+                // stays until the next answer takes it away (no settle).
                 if self
                     .candidate_window()
                     .is_some_and(|w| w.context().is_some())
@@ -296,10 +291,7 @@ impl TextService_Impl {
                     self.close_candidates();
                 }
                 self.close_registration();
-                let guide = Guide {
-                    text,
-                    remaining_ms: PURGE_LINE_MS,
-                };
+                let guide = Guide { text, settle: None };
                 self.present_guide(context, guide, measured);
             }
             View {
@@ -410,7 +402,8 @@ impl TextService_Impl {
         window.present(&thread_mgr, &context, page, above, anchor, owner);
     }
 
-    /// Shows the server's guide as it came, until its remaining time is up
+    /// Shows the server's guide as it came, and what it becomes once the
+    /// typing stops
     ///
     /// It goes near the composition, else where the guide was last, else
     /// near the caret, the owner window or the mouse.
@@ -432,13 +425,14 @@ impl TextService_Impl {
             .unwrap_or_else(|| context.as_ref().and_then(|c| self.locate(c)))
             .or_else(|| window.last_anchor())
             .unwrap_or_else(|| notice::fallback_anchor((!owner.is_invalid()).then_some(owner)));
-        window.present(&thread_mgr, guide.text, guide.remaining_ms, anchor, owner);
+        window.present(&thread_mgr, guide.text, guide.settle, anchor, owner);
     }
 
-    /// Takes the guide away and ends its UI element; writes nothing
+    /// Takes the guide away and ends its UI element, and stops a change of
+    /// the guide still to come; writes nothing
     fn close_guide(&self) {
         if let (Some(window), Some(thread_mgr)) = (self.guide_window(), self.thread_mgr()) {
-            if window.is_open() {
+            if window.is_open() || window.is_waiting() {
                 window.close(&thread_mgr);
             }
         }
@@ -452,8 +446,9 @@ impl TextService_Impl {
         self.close_candidates();
     }
 
-    /// The guide's time is up and the popup has hidden it: its UI element
-    /// ends. Nothing is written into any document.
+    /// The typing has stopped and the popup's timer fired: the guide shows
+    /// what the server said it becomes, or ends. Nothing is written into any
+    /// document.
     fn guide_expired(&self) {
         if let (Some(window), Some(thread_mgr)) = (self.guide_window(), self.thread_mgr()) {
             window.expired(&thread_mgr);

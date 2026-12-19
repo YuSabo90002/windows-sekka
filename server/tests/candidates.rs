@@ -351,29 +351,35 @@ fn e7_unmatched_hint(connect: Connect<'_>) {
     );
 }
 
-/// E9: the guide after Ctrl-J carries its remaining time, and the next key's
-/// answer replaces it
-fn e9_guide_time(connect: Connect<'_>) {
+/// E9: the guide is there without any Ctrl-J; a consonant waiting for its
+/// vowel keeps the last guide and says when it changes once the typing stops
+fn e9_guide_settle(connect: Connect<'_>) {
     let mut conn = open(connect);
-    keys(conn.as_mut(), &converted("Kanji", 1));
-    let first = tap(conn.as_mut(), 'K');
-    assert_eq!(first.commit, "漢字");
-    let first_guide = first.guide.clone().expect("a guide after Ctrl-J");
-    assert!(
-        first_guide.remaining_ms > 0 && first_guide.remaining_ms <= 30_000,
-        "{first_guide:?}"
+    tap(conn.as_mut(), 'K');
+    let typed = tap(conn.as_mut(), 'o');
+    let guide = typed.guide.expect("a guide without Ctrl-J");
+    assert_eq!(guide.text, "[高]");
+    assert_eq!(
+        guide.settle, None,
+        "complete romaji does not change by itself"
     );
-    let next = tap(conn.as_mut(), 'o');
-    let next_guide = next.guide.expect("a new guide");
-    assert_eq!(next_guide.text, "[高]");
-    assert_ne!(next_guide.text, first_guide.text, "replaced");
-    assert!(next_guide.remaining_ms <= first_guide.remaining_ms);
 
-    // Ctrl-G stops the guide; it stays off until the next Ctrl-J.
+    let waiting = tap(conn.as_mut(), 'k');
+    let held = waiting.guide.expect("the last guide while the k waits");
+    assert_eq!(held.text, "[高]", "kept, not the letters");
+    let settle = held.settle.expect("a change once the typing stops");
+    assert!(
+        settle.after_ms > 0 && settle.after_ms <= 401,
+        "within the settle time: {settle:?}"
+    );
+
+    // Ctrl-G commits the romaji, so nothing is left to guide; the next romaji
+    // is guided again, as there is no window to close.
     let stopped = key(conn.as_mut(), ctrl('g'));
     assert_eq!(stopped.guide, None);
-    let typed = keys(conn.as_mut(), &typing("ka"));
-    assert_eq!(typed.guide, None);
+    tap(conn.as_mut(), 'K');
+    let again = tap(conn.as_mut(), 'o');
+    assert_eq!(again.guide.map(|g| g.text).as_deref(), Some("[高]"));
 }
 
 /// The guide and the candidate window are never in one answer
@@ -445,13 +451,13 @@ fn click_commits(connect: Connect<'_>) {
     assert_eq!(clicked.preedit, "");
 }
 
-/// E16: the server speaks version 7 only; a client of a version before (6,
-/// 5, 4, ...) gets an error, and the same connection can say hello again in
-/// version 7 and go on
+/// E16: the server speaks version 8 only; a client of a version before (7,
+/// 6, 5, ...) gets an error, and the same connection can say hello again in
+/// version 8 and go on
 fn e16_previous_version_is_refused(connect: Connect<'_>) {
-    assert_eq!(PROTOCOL_VERSION, 7);
+    assert_eq!(PROTOCOL_VERSION, 8);
     let mut conn = connect();
-    for old in [PROTOCOL_VERSION - 1, 5, 4, 3, 2, 1] {
+    for old in [PROTOCOL_VERSION - 1, 6, 5, 4, 3, 2, 1] {
         let refused = conn
             .call(&Request::Hello { version: old }, CALL_TIMEOUT)
             .expect("Hello is answered");
@@ -461,7 +467,7 @@ fn e16_previous_version_is_refused(connect: Connect<'_>) {
     let converted = keys(conn.as_mut(), &converted("Kanji", 1));
     assert_eq!(converted.preedit, "漢字");
 
-    // A new connection speaks version 7 from the start.
+    // A new connection speaks version 8 from the start.
     let mut fresh = open(connect);
     assert_eq!(keys(fresh.as_mut(), &typing("ka")).preedit, "ka");
 }
@@ -504,8 +510,8 @@ fn e7_unmatched_hint_in_process() {
 }
 
 #[test]
-fn e9_guide_time_in_process() {
-    in_process("e9-in-process", e9_guide_time);
+fn e9_guide_settle_in_process() {
+    in_process("e9-in-process", e9_guide_settle);
 }
 
 #[test]
@@ -565,8 +571,8 @@ mod pipe {
     }
 
     #[test]
-    fn e9_guide_time_over_the_pipe() {
-        over_the_pipe("e9-pipe", e9_guide_time);
+    fn e9_guide_settle_over_the_pipe() {
+        over_the_pipe("e9-pipe", e9_guide_settle);
     }
 
     #[test]

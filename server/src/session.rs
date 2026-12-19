@@ -11,8 +11,8 @@
 use sekka::capi::{self, SekkaContextFfi, SekkaDictionaryFfi};
 use sekka_config::{parse_key, Settings};
 use sekka_protocol::{
-    CandidateLayout, CandidatePage, Guide, KeyInput, Output, PreeditState, Registration, Request,
-    Response, Verdict, PROTOCOL_VERSION,
+    CandidateLayout, CandidatePage, Guide, GuideSettle, KeyInput, Output, PreeditState,
+    Registration, Request, Response, Verdict, PROTOCOL_VERSION,
 };
 use std::ffi::{c_char, c_int, CStr, CString};
 
@@ -366,20 +366,23 @@ impl Session {
         })
     }
 
-    /// The real-time guide and its remaining time, `None` when there is none
+    /// The real-time guide now and what it becomes once the typing stops,
+    /// `None` when there is none either way
     fn guide(&self) -> Option<Guide> {
         // SAFETY: `self.ctx` is a live context owned by this session; the
         // returned string is freed by `take_string`.
-        let text = take_string(unsafe { capi::sekka_context_get_guide(self.ctx) });
-        if text.is_empty() {
+        let text = take_string(unsafe { capi::sekka_context_get_live_guide(self.ctx) });
+        // SAFETY: as above.
+        let change = unsafe { capi::sekka_context_live_guide_change_ms(self.ctx) };
+        let settle = (change > 0).then(|| GuideSettle {
+            after_ms: u32::try_from(change).unwrap_or(0),
+            // SAFETY: as above.
+            text: take_string(unsafe { capi::sekka_context_get_settled_guide(self.ctx) }),
+        });
+        if text.is_empty() && !settle.as_ref().is_some_and(|s| !s.text.is_empty()) {
             return None;
         }
-        // SAFETY: as above.
-        let remaining = unsafe { capi::sekka_context_guide_remaining_ms(self.ctx) };
-        Some(Guide {
-            text,
-            remaining_ms: u32::try_from(remaining).unwrap_or(0),
-        })
+        Some(Guide { text, settle })
     }
 
     /// Every committed string in the output queue, joined in order

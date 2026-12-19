@@ -30,11 +30,12 @@
 //! below them, drawn and clicked like the candidate window. The prompt and the
 //! word are the server's strings as they came.
 //!
-//! A line of text (the real-time guide) goes away by itself: [`hide_after`]
-//! sets a timer on the popup's window, and when it fires the popup only hides
-//! and tells the expiry handler (the text service). No document is written
-//! and no edit session is opened from the timer, so it cannot touch the text
-//! of whatever application or field has the focus by then.
+//! A line of text (the real-time guide) changes by itself once the typing
+//! stops: [`hide_after`] sets a timer on the popup's window, and when it fires
+//! the popup only hides and tells the expiry handler (the text service), which
+//! may show the guide's next line. No document is written and no edit session
+//! is opened from the timer, so it cannot touch the text of whatever
+//! application or field has the focus by then.
 
 use crate::candidate_layout::{arrange, page_lines, Arrangement, Cell as LayoutCell, Spacing};
 use crate::client::RegistrationView;
@@ -201,7 +202,7 @@ pub(crate) fn hide_after(ms: u32, owner: HWND) {
 }
 
 /// Cancels the hide timer, if it runs
-fn stop_timer() {
+pub(crate) fn stop_timer() {
     if let Some(hwnd) = POPUP.with(Cell::get) {
         // SAFETY: `hwnd` is this thread's live popup; killing a timer that is
         // not set fails harmlessly.
