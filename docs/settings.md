@@ -45,12 +45,9 @@ Windows で違うのは次のところ。
 
 ### 起こし方
 
-`sekka-settings.exe` は、GitHub Actions の run の artifact `windows-sekka-x64` に入っている。
-`sekka-server.exe` と同じフォルダ（例: `C:\Program Files\Sekka\`）に置き、エクスプローラでダブルクリック
-して直接起こす。登録は要らない。窓のタイトルは「Sekka の設定」。setup.exe（M027）で
-入れると、スタートメニューの「Sekka の設定」から開ける（入口の exe は
-`C:\Program Files\Sekka\sekka-settings.exe`）。置き方と入れ替えの順は手確認の手順書（[manual-check.md](manual-check.md) の
-準備 10・11）にある。
+setup.exe で入れると、スタートメニューの「Sekka の設定」から開ける（入口の exe は
+`C:\Program Files\Sekka\sekka-settings.exe`）。窓のタイトルは「Sekka の設定」。開発者向けに、置き方と
+入れ替えの順は手確認の手順書（[manual-check.md](manual-check.md) の準備 10・11）にある。
 
 開くと `config.json` を読んで各項目に出す。ファイルが無ければ既定値を出す。ファイルの中に不正な項目が
 あれば、その項目を既定値で出し、結果の行に「config.json の ヒントのキー（HintKey） が正しくなかったので、

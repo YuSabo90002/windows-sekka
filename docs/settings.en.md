@@ -50,13 +50,10 @@ On Windows, these points differ:
 
 ### Starting it
 
-`sekka-settings.exe` is in the artifact `windows-sekka-x64` of a GitHub Actions run. Put it in the
-same folder as `sekka-server.exe` (for example `C:\Program Files\Sekka\`) and start it directly by
-double-clicking it in Explorer. No registration is needed. The window title is "Sekka の設定".
-When Sekka is installed with setup.exe (M027), it opens from "Sekka の設定" in the Start menu (the
-executable behind it is `C:\Program Files\Sekka\sekka-settings.exe`). Where to put it and the
-order of replacing it are in the manual check procedure ([manual-check.md](manual-check.md),
-preparation 10 and 11; in Japanese).
+When Sekka is installed with setup.exe, it opens from "Sekka の設定" in the Start menu (the
+executable behind it is `C:\Program Files\Sekka\sekka-settings.exe`). The window title is "Sekka の設定".
+For developers, where to put it and the order of replacing it are in the manual check procedure
+([manual-check.md](manual-check.md), preparation 10 and 11; in Japanese).
 
 When it opens, it reads `config.json` and shows each item. If the file does not exist, it shows
 the defaults. If the file has an invalid item, it shows that item with its default, and the
