@@ -21,9 +21,11 @@ SHA-256 が `SHA256SUMS` の値と一致することを確かめてから、setu
 ## 文書
 
 - [インストール](docs/install.md): 入れ方・消し方・未署名であることと警告（SmartScreen・Smart App Control）
-- [操作](docs/usage.md): 大文字の位置による変換・選び直しと候補ウィンドウ・単語登録・SandS と sticky shift・ヒントによる候補の絞り込み
+- [操作](docs/usage.md): 基本の打ち方・Windows での見え方
 - [設定](docs/settings.md): 設定のダイアログ・設定ファイル・キーの書き方
 - [手確認の手順書](docs/manual-check.md): 仮想環境で手で確かめる手順と記録欄
+
+どの版の Sekka でも同じ操作は、libsekka の [Sekka の使い方](https://github.com/YuSabo90002/libsekka/blob/master/docs/usage.md) にまとめてある。
 
 ## ライセンス
 

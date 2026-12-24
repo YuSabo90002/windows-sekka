@@ -29,12 +29,12 @@ are already open (the selection keys and the candidate layout from the next cand
 | Candidate layout (`CandidateLayout`) | the arrangement of the candidate window | `Vertical`. `Horizontal` can also be chosen |
 
 SandS, sticky shift, the hint key, the selection keys and the candidate layout behave as in
-fcitx5-sekka. For details, see these sections of fcitx5-sekka's docs/usage.en.md and
-docs/settings.en.md:
+the Linux versions. For details, see these sections:
 
-- [SandS and sticky shift](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/usage.en.md#sands-and-sticky-shift)
-- [Narrowing the candidates with a hint](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/usage.en.md#narrowing-the-candidates-with-a-hint)
-- [Configuration](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/settings.en.md#configuration)
+- [Pressing Shift less (SandS and sticky shift)](https://github.com/YuSabo90002/libsekka/blob/master/docs/usage.en.md#9-pressing-shift-less)
+- [Narrowing the candidates with a hint](https://github.com/YuSabo90002/libsekka/blob/master/docs/usage.en.md#7-narrowing-the-candidates-with-a-hint)
+- [The finer rules of the candidate window](https://github.com/YuSabo90002/libsekka/blob/master/docs/usage.en.md#the-candidate-window)
+- [Configuring fcitx5-sekka](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/settings.en.md#configuration)
 
 On Windows, these points differ:
 

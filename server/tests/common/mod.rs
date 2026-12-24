@@ -22,7 +22,7 @@ pub const CALL_TIMEOUT: Duration = Duration::from_secs(5);
 pub const SHIFT: u32 = 0x1;
 pub const CTRL: u32 = 0x4;
 
-/// The key table of fcitx5-sekka's docs/usage.md: what is typed before Ctrl-J,
+/// The key table of libsekka's docs/usage.md: what is typed before Ctrl-J,
 /// and the preedit Ctrl-J leaves (the last two rows are symbol rules)
 pub const KEYSTROKE_TABLE: [(&str, &str); 7] = [
     ("kanji", "かんじ"),

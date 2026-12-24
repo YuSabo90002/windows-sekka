@@ -38,7 +38,7 @@ use std::time::{Duration, Instant};
 const SHIFT: u32 = 0x1;
 const CTRL: u32 = 0x4;
 
-/// The key table of fcitx5-sekka's docs/usage.md: what is typed before Ctrl-J,
+/// The key table of libsekka's docs/usage.md: what is typed before Ctrl-J,
 /// and the preedit Ctrl-J leaves
 const KEY_TABLE: [(&str, &str); 4] = [
     ("kanji", "かんじ"),

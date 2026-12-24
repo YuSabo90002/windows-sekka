@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The server end to end: the key table of fcitx5-sekka's docs/usage.md and
+//! The server end to end: the key table of libsekka's docs/usage.md and
 //! connections kept apart, over an in-process connection everywhere and over
 //! the real pipe of a running `sekka-server.exe` on Windows
 

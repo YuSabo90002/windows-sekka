@@ -26,12 +26,13 @@ Windows 版 Sekka の設定は、設定ファイル `%APPDATA%\Sekka\config.json
 | 選択キー（`SelectionKeys`） | 候補ウィンドウで候補を選ぶキー（並びがラベルの順、文字数が1ページの件数） | `asdfjkl`（1ページ7件）。英小文字・数字・記号を1〜10文字の文字列で書ける（例 `1234567890`・`aoeuhtns`・`asdfjkl;`） |
 | 候補の配置（`CandidateLayout`） | 候補ウィンドウの並び | `Vertical`（縦）。`Horizontal`（横）も選べる |
 
-SandS・sticky shift・ヒントのキー・選択キー・候補の配置の振る舞いは fcitx5-sekka と同じ。詳しくは
-fcitx5-sekka の docs/usage.md・docs/settings.md の次の節を見る。
+SandS・sticky shift・ヒントのキー・選択キー・候補の配置の振る舞いは Linux 版と同じ。詳しくは
+次の節を見る。
 
-- [SandS と sticky shift](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/usage.md#sands-と-sticky-shift)
-- [ヒントによる候補の絞り込み](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/usage.md#ヒントによる候補の絞り込み)
-- [設定](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/settings.md#設定)
+- [Shift を減らす（SandS・sticky shift）](https://github.com/YuSabo90002/libsekka/blob/master/docs/usage.md#9-shift-を減らす)
+- [ヒントで候補を絞る](https://github.com/YuSabo90002/libsekka/blob/master/docs/usage.md#7-ヒントで候補を絞る)
+- [候補ウィンドウの細かな規則](https://github.com/YuSabo90002/libsekka/blob/master/docs/usage.md#候補ウィンドウ)
+- [fcitx5-sekka の設定](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/settings.md#設定)
 
 Windows で違うのは次のところ。
 

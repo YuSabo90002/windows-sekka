@@ -6,7 +6,7 @@
 //! in-process connection everywhere and over the real pipe of a running
 //! `sekka-server.exe` on Windows
 //!
-//! The expectations are fcitx5-sekka's docs/usage.md and the end-to-end test
+//! The expectations are libsekka's docs/usage.md and the end-to-end test
 //! that types the same keys on Linux (`e2e/test_purge_candidate.py`). The line
 //! about the deletion is libsekka's, as the server passes it on in
 //! `Output::purge`.

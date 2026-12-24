@@ -416,8 +416,8 @@ M023 の結果は PR #24 のコメントに記録した（この節の空欄は 
 ## M024 の確認の表
 
 候補ウィンドウ・選び直し・文字種の切り替え・ヒント・表示属性・ガイドの確かめ。期待は、サーバの
-統合テスト（`server/tests/candidates.rs`）で確かめた値と fcitx5-sekka の docs/usage.md（選び直しの操作表、
-「ヒントによる候補の絞り込み」、ガイドの段落）と同じ。手確認ではフル辞書（SKK-JISYO.L 由来）を使う
+統合テスト（`server/tests/candidates.rs`）で確かめた値と libsekka の docs/usage.md（キーの早見表、
+「ヒントで候補を絞る」、「押す前に結果を見る」）と同じ。手確認ではフル辞書（SKK-JISYO.L 由来）を使う
 ので、候補の並びそのものは辞書による。下の表はフル辞書でも変わらない語と動きだけを期待に書く。
 
 メモ帳の行は準備 6 のとおりメモ帳で、Edge の行は SC4-5 のページ（`data:text/html,<textarea
@@ -473,7 +473,7 @@ Edge の行は SC4-5 のページ（`data:text/html,<textarea autofocus></textar
 表や説明に書いた語（石・席・漢字 など）は、空のユーザー辞書（`%APPDATA%\Sekka\user-dict.db` が無い
 状態）とフル辞書（SKK-JISYO.L 由来、準備 3）での例である。組み立て中の語を作る段の確定も学習されうる。
 
-登録に入る打ち方と前提: 期待は fcitx5-sekka の docs/usage.md の単語登録の節と、サーバの統合テスト
+登録に入る打ち方と前提: 期待は libsekka の docs/usage.md の単語登録の節と、サーバの統合テスト
 （`server/tests/registration.rs`。テスト用の辞書で `Sekka` + Ctrl-J + Ctrl-R、`Seki` + Ctrl-J、`Ka` +
 Ctrl-J、Enter で 石火 を登録する打鍵列など）で確かめた値から書いた。手確認はフル辞書なので、次を前提に
 する。
@@ -585,8 +585,8 @@ M026 の最初に、SandS の Space の単独タップを文字の確定で出�
 「Space を届けて」と返すキーを、必ずその文字の確定に替える）が、メモ帳と Edge で Linux（fcitx5-sekka）と
 同じ結果になるかを確かめる。確かめるのは、Space だけを押して離すと空白が1つ入るか（押しっぱなしの
 リピートでも1つ）、Space を押している間の英字が大文字になるか、Space を押している間の英字以外のキーと
-プリエディットがあるときのタップが Linux と同じか、の3つ。期待は fcitx5-sekka の docs/usage.md の「SandS と
-sticky shift」の節と、サーバの統合テスト（`server/tests/settings.rs` の `e6_sands`）で確かめた打鍵列から
+プリエディットがあるときのタップが Linux と同じか、の3つ。期待は libsekka の docs/usage.md の「Shift を
+減らす」の章と、サーバの統合テスト（`server/tests/settings.rs` の `e6_sands`）で確かめた打鍵列から
 書いた。どれかの行が否なら、残りの行を打った後に作者がそこで止めて相談する（キーの送り返しの決定を
 作り直すことになる）。
 
@@ -653,7 +653,7 @@ autofocus></textarea>`）のテキスト欄で確かめる。各行は、前の�
 既定値と不正な値の知らせ、SandS と sticky shift、数字の選択キーと横並びの候補ウィンドウ、プロトコル版 4 の
 入れ替えの順を確かめる。準備 1〜11 を済ませ（準備 11 の順で4つのファイルを同じ run から入れ替え、準備 10 の
 「既定値から始める」で `config.json` を消してサーバを起こし直してから）、表を上から順に打つ。期待は
-fcitx5-sekka の docs/usage.md（SandS と sticky shift・ヒント・候補ウィンドウの節）と、サーバの統合テスト
+libsekka の docs/usage.md（Shift を減らす・ヒント・候補ウィンドウの章）と、サーバの統合テスト
 （`server/tests/settings.rs`・`server/tests/reload.rs` の打鍵列）で確かめた結果から書いた。
 
 - 各行は、前の行の確定が終わった空のプリエディットから始める（`M026-E3` はその行の手順でプリエディットを
@@ -807,7 +807,7 @@ PowerShell・設定のダイアログ）に移ると composition を終える（
 
 M027 の成功基準 SC1〜SC5・SC9・SC10 を、setup.exe で入れた版で確かめる。入れる・削除する・入れ直す
 （SC1〜SC3）と、M023〜M026 の表をメモ帳・Edge・Notepad++ の 32 ビット版・ストアアプリで打ち直すこと
-（SC4・SC5・SC9・SC10）を1つの表にまとめた。期待は fcitx5-sekka の docs/usage.md と、M023〜M026 の各表の期待
+（SC4・SC5・SC9・SC10）を1つの表にまとめた。期待は libsekka の docs/usage.md と、M023〜M026 の各表の期待
 （その表の前書きと注を含む）、準備 5 の setup.exe の振る舞いのとおりに書いた。記録だけの行は無い（どの行も
 合 か 否）。
 
@@ -832,7 +832,7 @@ SC9（Edge）→ SC5（Notepad++ の 32 ビット版）→ SC10（ストアア�
 - **Notepad++ の注**: Notepad++ は準備 8 のとおり入力補完を切っておく（有効だと、確定した語の後の Tab・Enter が
   補完の一覧に使われ、Sekka の不具合と見分けられない）。
 - **Enter の期待**: 変換中（プリエディットがある状態）の Enter 1 回で、その時の第1候補（または選んだ候補）が
-  確定し、続けて改行が1つ入る（Enter はアプリにも届く。fcitx5-sekka の docs/usage.md の Enter の仕様）。単語登録の
+  確定し、続けて改行が1つ入る（Enter はアプリにも届く。libsekka の docs/usage.md の Enter の仕様）。単語登録の
   Enter は登録を終えるだけで、改行は入らない。
 - **設定**: `M027-SC4-5` の後は設定が既定値でなくなる。`M027-SC9-1` の前に準備 10 の「既定値から始める」で
   戻す。以後の行は、行に書いたときだけダイアログで設定を変える。ダイアログは `sekka-settings.exe` を直接

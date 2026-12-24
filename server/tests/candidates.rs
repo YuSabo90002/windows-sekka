@@ -6,7 +6,7 @@
 //! through the server, over an in-process connection everywhere and over the
 //! real pipe of a running `sekka-server.exe` on Windows
 //!
-//! The expectations are fcitx5-sekka's docs/usage.md (the reselection key
+//! The expectations are libsekka's docs/usage.md (the reselection key
 //! table and "ヒントによる候補の絞り込み") and the end-to-end tests that type the same
 //! keys on Linux. Pages, labels and candidates are libsekka's, as the server
 //! passes them on.
@@ -142,7 +142,7 @@ fn page_labels(connect: Connect<'_>) {
     assert_eq!(page(&kanji_last).first_index, 7);
 }
 
-/// The reselection key table of fcitx5-sekka's docs/usage.md, key by key
+/// The reselection key table of libsekka's docs/usage.md, key by key
 fn reselect(connect: Connect<'_>) {
     // Ctrl-J and Ctrl-N go to the next page (the last goes to the first),
     // Ctrl-P to the previous one (the first goes to the last).

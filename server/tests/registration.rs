@@ -6,7 +6,7 @@
 //! connection everywhere and over the real pipe of a running
 //! `sekka-server.exe` on Windows
 //!
-//! The expectations are fcitx5-sekka's docs/usage.md (the word registration
+//! The expectations are libsekka's docs/usage.md (the word registration
 //! section) and the end-to-end tests that type the same keys on Linux
 //! (`e2e/test_word_registration.py`, `e2e/test_registration_cursor.py`).
 //! The reading, the prompt, the word and its cursor are libsekka's, as the
@@ -193,7 +193,7 @@ fn registration_candidate_window_labels(connect: Connect<'_>) {
 
 /// ← → Home End Delete BackSpace move and edit inside the word:
 /// `Sekka` Ctrl-J Ctrl-R `Ka` Ctrl-J `Seki` Ctrl-J assembles 火石, and the keys
-/// work on it as fcitx5-sekka's docs/usage.md says
+/// work on it as libsekka's docs/usage.md says
 fn registration_cursor_keys(connect: Connect<'_>) {
     let mut conn = open(connect);
     begin(conn.as_mut());

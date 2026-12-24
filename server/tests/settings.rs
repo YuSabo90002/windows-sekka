@@ -7,8 +7,8 @@
 //! in-process connection everywhere and over the real pipe of a
 //! `sekka-server.exe` started with `--settings` on Windows
 //!
-//! The expectations are fcitx5-sekka's docs/usage.md ("SandS と sticky shift"
-//! and the hint section) and the end-to-end tests that type the same keys on Linux
+//! The expectations are libsekka's docs/usage.md (the chapters on
+//! SandS and sticky shift and on the hint) and the end-to-end tests that type the same keys on Linux
 //! (`e2e/test_sands_sticky.py`, `e2e/test_config_trigger_key.py`). What a key
 //! does is libsekka's; the server only hands it the settings, and always turns
 //! a forward asked for by a key release (a SandS Space tapped alone) into a
