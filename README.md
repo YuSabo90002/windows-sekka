@@ -11,6 +11,15 @@ SKK-JISYO.L から作ったマスター辞書からなる。
 
 [English version](README.en.md)
 
+## Sekka のリポジトリ
+
+| リポジトリ | 使うところ |
+|---|---|
+| [fcitx5-sekka](https://github.com/YuSabo90002/fcitx5-sekka) | Linux の fcitx5 |
+| [ibus-sekka](https://github.com/YuSabo90002/ibus-sekka) | Linux の IBus（Ubuntu・Fedora の GNOME など） |
+| [windows-sekka](https://github.com/YuSabo90002/windows-sekka) | Windows |
+| [libsekka](https://github.com/YuSabo90002/libsekka) | 上の3つが使う変換ライブラリ |
+
 ## 入れ方
 
 リリースのページ <https://github.com/YuSabo90002/windows-sekka/releases> から、インストーラ
