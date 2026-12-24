@@ -17,7 +17,7 @@ name = "sekka-settings"
 path = "src/main.rs"
 
 [dependencies]
-sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.19.0" }
+sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.20.0" }
 sekka-config.workspace = true
 sekka-protocol.workspace = true
 
