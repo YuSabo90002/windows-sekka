@@ -27,6 +27,7 @@ The steps, how to get past the warnings about unsigned files and how to uninstal
 - [Usage](docs/usage.en.md): basic typing, how it looks on Windows
 - [Configuration](docs/settings.en.md): the settings dialog, the settings file, how to write keys
 - [Manual check procedure](docs/manual-check.md) (in Japanese): steps to check by hand in a virtual machine, with record fields
+- [Changes](CHANGELOG.md): the changes of each version (in Japanese)
 
 What works the same way in every version of Sekka is described in
 [Using Sekka](https://github.com/YuSabo90002/libsekka/blob/master/docs/usage.en.md) of libsekka.

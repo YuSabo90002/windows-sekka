@@ -24,6 +24,7 @@ SHA-256 が `SHA256SUMS` の値と一致することを確かめてから、setu
 - [操作](docs/usage.md): 基本の打ち方・Windows での見え方
 - [設定](docs/settings.md): 設定のダイアログ・設定ファイル・キーの書き方
 - [手確認の手順書](docs/manual-check.md): 仮想環境で手で確かめる手順と記録欄
+- [変更点](CHANGELOG.md): 版ごとの変更点
 
 どの版の Sekka でも同じ操作は、libsekka の [Sekka の使い方](https://github.com/YuSabo90002/libsekka/blob/master/docs/usage.md) にまとめてある。
 
