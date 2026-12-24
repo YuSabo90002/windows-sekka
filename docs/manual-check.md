@@ -44,8 +44,8 @@ setup.exe で入れる形に書き直したので、M023〜M026 の表の、手�
 
 ### 2. setup.exe を取る
 
-- 確かめる PR の GitHub Actions の run を開き、`windows-sekka (Rust, Windows)` ジョブが緑であることを
-  確かめる。run の URL を控える（記録欄に書く）。
+- 確かめる PR の GitHub Actions の run を開き、`windows-sekka (Rust, Windows)` と
+  `windows-sekka release and installer` のジョブが緑であることを確かめる。run の URL を控える（記録欄に書く）。
 - その run の artifact `windows-sekka-setup` をダウンロードして展開する。中身は
   `sekka-<windows-sekka の版>-setup.exe`（いまは `sekka-0.1.0-setup.exe`）の1つ。x64 と x86 の TIP・サーバ・
   設定のダイアログ・マスター辞書・`LICENSE`・`DICTIONARY` は、すべてこの1つに入っている（同じ run で
@@ -65,7 +65,7 @@ setup.exe で入れる形に書き直したので、M023〜M026 の表の、手�
   `windows-sekka-x86` から取る。それ以外の artifact（`windows-sekka-x64`・`windows-sekka-x86` の DLL と
   exe）は使わない（手で置かない）。
 - VC++ の再頒布可能パッケージ（Visual C++ Redistributable）は要らない。`sekka_tip.dll` と
-  `sekka-server.exe` は C ランタイムを静的にリンクしている（CI の `windows-sekka` ジョブが、
+  `sekka-server.exe` は C ランタイムを静的にリンクしている（CI の `windows-sekka-release` ジョブが、
   `VCRUNTIME*` や `api-ms-win-crt-*` を import していたら落ちる）。
 
 ### 3. マスター辞書（setup.exe に入っている）
