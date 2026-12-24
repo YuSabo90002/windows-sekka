@@ -47,11 +47,11 @@ application.
 Committed words are learned in the user dictionary and come first the next time you convert the
 same reading.
 
-When the preedit is just the key pair of a symbol rule (SKK's `z.` → …, `zk` → ↑ and so on, and
-SKKFEP's circled numbers such as `c1` → ①), Ctrl-J turns it into the symbol. The list is in the
+Symbols are typed like romaji (`desu.` + Ctrl-J → です。, `KaKu.` + Ctrl-J → 書く。, `z.` → …, `zk` → ↑,
+`c1` → ① and so on). The list is in the
 [Typing symbols](https://github.com/YuSabo90002/fcitx5-sekka/blob/master/docs/usage.en.md#typing-symbols)
 section of fcitx5-sekka, and the results are the same on Windows.
-The corner brackets 「」 are typed the same way, with `[` alone or `]` alone and Ctrl-J (`[`
+Convert the symbols before and after a kanji word separately (`Nihongo` Ctrl-J `.` Ctrl-J → 日本語。, `[`
 Ctrl-J `Kagi` Ctrl-J `]` Ctrl-J → 「鍵」).
 
 Each time you type romaji, the first candidate that Ctrl-J would give right now is shown in a small
