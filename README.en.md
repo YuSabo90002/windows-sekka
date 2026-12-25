@@ -1,26 +1,40 @@
-<p align="center"><img src="assets/sekka.svg" width="128" alt="Sekka"></p>
+<div align="center">
+
+<img src="assets/sekka.svg" width="112" alt="Sekka">
 
 # windows-sekka
 
-A Japanese input method for using the [Sekka](https://github.com/kiyoka/sekka) input style on
-Windows. It consists of a text input processor (TIP) for the Text Services Framework (TSF), a
-dictionary server (one per user), a settings dialog and a master dictionary generated from
-SKK-JISYO.L.
-
-The conversion engine is [libsekka](https://github.com/YuSabo90002/libsekka). Conversions give
-the same results as [fcitx5-sekka](https://github.com/YuSabo90002/fcitx5-sekka), the Linux
-version.
+### Japanese input without modes.
 
 [日本語版 / Japanese version](README.md)
 
-## Sekka repositories
+<img src="docs/demo.svg" width="760" alt="Typing 猫がPCの上で寝てる。 (the cat is sleeping on the PC) as Neko, ga, PC/no, Ue, de and neTeru., each converted with Ctrl-J">
 
-| Repository | For |
-|---|---|
-| [fcitx5-sekka](https://github.com/YuSabo90002/fcitx5-sekka) | fcitx5 on Linux |
-| [ibus-sekka](https://github.com/YuSabo90002/ibus-sekka) | IBus on Linux (GNOME on Ubuntu and Fedora, and others) |
-| [windows-sekka](https://github.com/YuSabo90002/windows-sekka) | Windows |
-| [libsekka](https://github.com/YuSabo90002/libsekka) | the conversion library the three above use |
+</div>
+
+An input method that brings the typing style of [Sekka](https://github.com/kiyoka/sekka) by
+Kiyoka Nishiyama to Windows 11.
+
+## How to type
+
+Type Japanese and English without switching anything, and press Ctrl-J where you want Japanese.
+
+- **No modes.** You never have to check whether Japanese input is on. English such as `PC` goes in as
+  you type it.
+- **Uppercase makes kanji.** Start a word with an uppercase letter to get kanji. For a word with
+  okurigana, make the letter where the okurigana starts uppercase.
+
+  | Keystrokes | Result |
+  |---|---|
+  | `kanji` Ctrl-J | かんじ |
+  | `Kanji` Ctrl-J | 漢字 |
+  | `kanJi` Ctrl-J | 感じ |
+
+- **You decide where words end.** Each word is converted on its own, so there are no clause boundaries
+  to fix after converting.
+- **Typos still find the word.** Typing `Nihogno` gives 日本語.
+
+There is more in [Using Sekka](https://github.com/YuSabo90002/libsekka/blob/master/docs/usage.en.md).
 
 ## Installation
 
@@ -40,6 +54,15 @@ The steps, how to get past the warnings about unsigned files and how to uninstal
 
 What works the same way in every version of Sekka is described in
 [Using Sekka](https://github.com/YuSabo90002/libsekka/blob/master/docs/usage.en.md) of libsekka.
+
+## Sekka repositories
+
+| Repository | For |
+|---|---|
+| [fcitx5-sekka](https://github.com/YuSabo90002/fcitx5-sekka) | fcitx5 on Linux |
+| [ibus-sekka](https://github.com/YuSabo90002/ibus-sekka) | IBus on Linux (GNOME on Ubuntu and Fedora, and others) |
+| [windows-sekka](https://github.com/YuSabo90002/windows-sekka) | Windows |
+| [libsekka](https://github.com/YuSabo90002/libsekka) | the conversion library the three above use |
 
 ## License
 
