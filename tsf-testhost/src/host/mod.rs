@@ -13,7 +13,8 @@ use crate::perf::{
     ServerReady, LATENCY_SAMPLES, SERVER_READY_LIMIT, STEADY_ROUNDS,
 };
 use crate::script::{
-    failure_diag_line, letters, ForegroundSink, RunOutcome, Stroke, CTRL_J, ENTER, EXPECTED, WORDS,
+    failure_diag_line, letters, ForegroundSink, RunOutcome, Stroke, BACKSPACE, CTRL_J, ENTER,
+    EXPECTED, WORDS,
 };
 use sekka_protocol::{
     current_user_sid, Endpoint, KeyInput, PipeClient, Request, Response, Transport,
@@ -685,6 +686,9 @@ impl Tsf {
             .map(|_| self.with_document(ctrl_j_latency))
             .collect::<Result<Vec<_>, _>>()?;
 
+        // Not a measurement: the preedit can be erased to nothing.
+        self.with_document(erase)?;
+
         Ok([
             memory_line(&memory),
             activate_line(activate),
@@ -747,6 +751,32 @@ fn first_key(
     commit(context)?;
     check_after_enter(doc, context)?;
     Ok(elapsed)
+}
+
+/// Types `Kanji` and erases it with BackSpace: the document is empty, the
+/// composition is gone, and every empty text TSF passed to the document had
+/// a pointer the application could read (it may crash on one it could not)
+fn erase(doc: &Rc<RefCell<Document>>, context: &ITfContext) -> RunOutcome {
+    let strokes = letters("Kanji");
+    type_letters(&strokes, doc, context)?;
+    for left in (0..strokes.len()).rev() {
+        perf_send(BACKSPACE)?;
+        wait_for(|| Ok(doc.borrow().text().chars().count() == left))?;
+    }
+    wait_for(|| Ok(!has_composition(context)?))?;
+    let text = doc.borrow().text();
+    if !text.is_empty() {
+        return Err(format!("the document after erasing is {text:?}, not empty"));
+    }
+    if has_composition(context)? {
+        return Err("the composition is still open after erasing".into());
+    }
+    match doc.borrow().dangling_text() {
+        Some(address) => Err(format!(
+            "an empty text came with the unreadable pointer {address:#x}"
+        )),
+        None => Ok(()),
+    }
 }
 
 /// Converts `word` with Ctrl-J and commits it with Enter

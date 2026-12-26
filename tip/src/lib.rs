@@ -25,7 +25,8 @@
 //!   [`transitory`] (how to tell a context of the IMM32 compatibility layer,
 //!   CUAS, apart, and how the real stage answers a key in one) and [`replay`]
 //!   (the message that gives a key back to the application in a CUAS
-//!   context, and telling such a key apart when it comes round again);
+//!   context, and telling such a key apart when it comes round again), and
+//!   [`empty_text`] (an empty text whose pointer an application can read);
 //! - on Windows, a thin COM and Win32 layer that receives TSF's callbacks and
 //!   maps those decisions onto TSF: the text service, the key sink, the
 //!   composition and its display attributes, the candidate window and the
@@ -59,6 +60,7 @@
 pub mod candidate_layout;
 pub mod client;
 pub mod cursor;
+pub mod empty_text;
 pub mod key_event;
 pub mod modifiers;
 pub mod placement;

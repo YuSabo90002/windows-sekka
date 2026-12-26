@@ -44,7 +44,12 @@ pub(super) struct Document {
     queued: VecDeque<u32>,
     /// When the text first changed since [`Document::clear_changed`]
     changed_at: Option<Instant>,
+    /// The first pointer of an empty text that is neither null nor readable
+    dangling_text: Option<usize>,
 }
+
+/// Windows never maps the first 64 KiB of a process, so no text is there
+const LOWEST_READABLE: usize = 0x1_0000;
 
 impl Document {
     /// The text as a string
@@ -56,6 +61,20 @@ impl Document {
     /// (the composition update the `--perf` mode times)
     pub(super) fn changed_at(&self) -> Option<Instant> {
         self.changed_at
+    }
+
+    /// The first empty text TSF passed with a pointer that is neither null
+    /// nor readable: an application that looks at it crashes
+    pub(super) fn dangling_text(&self) -> Option<usize> {
+        self.dangling_text
+    }
+
+    /// Records `text` when it is empty and its pointer is dangling
+    fn note_text(&mut self, text: &PCWSTR, cch: u32) {
+        let address = text.0 as usize;
+        if cch == 0 && address != 0 && address < LOWEST_READABLE {
+            self.dangling_text.get_or_insert(address);
+        }
     }
 
     /// Forgets the last text change, so the next one is recorded
@@ -334,6 +353,7 @@ impl ITextStoreACP_Impl for TextStore_Impl {
         cch: u32,
     ) -> windows::core::Result<TS_TEXTCHANGE> {
         self.require_lock(true)?;
+        self.doc.borrow_mut().note_text(pchtext, cch);
         self.doc
             .borrow_mut()
             .replace(acpstart, acpend, units(pchtext, cch))
@@ -379,6 +399,7 @@ impl ITextStoreACP_Impl for TextStore_Impl {
         pacpend: *mut i32,
         pchange: *mut TS_TEXTCHANGE,
     ) -> windows::core::Result<()> {
+        self.doc.borrow_mut().note_text(pchtext, cch);
         let (start, end) = self.doc.borrow().selection;
         if dwflags & TS_IAS_QUERYONLY != 0 {
             self.require_lock(false)?;

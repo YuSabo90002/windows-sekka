@@ -12,6 +12,7 @@
 pub const EXPECTED: &str = "漢字";
 
 const VK_RETURN: u16 = 0x0D;
+const VK_BACK: u16 = 0x08;
 
 /// One key press and its release
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,6 +39,7 @@ impl Stroke {
     pub fn name(self) -> String {
         let key = match self.vk {
             VK_RETURN => "Enter".to_string(),
+            VK_BACK => "BackSpace".to_string(),
             vk => char::from_u32(u32::from(vk)).map_or(format!("vk {vk:#04x}"), String::from),
         };
         match (self.ctrl, self.shift) {
@@ -87,6 +89,13 @@ pub const CTRL_J: Stroke = Stroke {
 /// Enter
 pub const ENTER: Stroke = Stroke {
     vk: VK_RETURN,
+    shift: false,
+    ctrl: false,
+};
+
+/// BackSpace
+pub const BACKSPACE: Stroke = Stroke {
+    vk: VK_BACK,
     shift: false,
     ctrl: false,
 };
@@ -168,6 +177,7 @@ mod tests {
         assert_eq!(names, ["Shift-O", "k", "o", "n", "a", "Shift-U"]);
         assert_eq!(CTRL_J.name(), "Ctrl-J");
         assert_eq!(ENTER.name(), "Enter");
+        assert_eq!(BACKSPACE.name(), "BackSpace");
     }
 
     #[test]

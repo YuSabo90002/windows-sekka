@@ -9,6 +9,7 @@
 use super::display_attr::Atoms;
 use crate::client::Edit;
 use crate::dll::guard;
+use crate::empty_text::empty_text;
 use crate::placement::Rect;
 use std::cell::{Cell, RefCell};
 use std::mem::ManuallyDrop;
@@ -115,8 +116,9 @@ impl EditSession_Impl {
             if let Some(composition) = current.take() {
                 // SAFETY: a live composition, in a read-write session `ec`.
                 let range = unsafe { composition.GetRange() }?;
+                // Not `&[]`: its dangling pointer reaches the application.
                 // SAFETY: as above; clears the preedit text.
-                unsafe { range.SetText(ec, 0, &[]) }?;
+                unsafe { range.SetText(ec, 0, empty_text()) }?;
                 // SAFETY: as above.
                 unsafe { composition.EndComposition(ec) }?;
             }
@@ -219,7 +221,7 @@ impl EditSession_Impl {
         let insert: ITfInsertAtSelection = self.context.cast()?;
         // SAFETY: a read-write session `ec`; QUERYONLY inserts nothing and
         // returns the selection's range.
-        let range = unsafe { insert.InsertTextAtSelection(ec, TF_IAS_QUERYONLY, &[]) }?;
+        let range = unsafe { insert.InsertTextAtSelection(ec, TF_IAS_QUERYONLY, empty_text()) }?;
         let composing: ITfContextComposition = self.context.cast()?;
         // SAFETY: as above; the sink is the text service's.
         unsafe { composing.StartComposition(ec, &range, &self.sink) }
