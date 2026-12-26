@@ -358,7 +358,7 @@ fn e9_guide_settle(connect: Connect<'_>) {
     tap(conn.as_mut(), 'K');
     let typed = tap(conn.as_mut(), 'o');
     let guide = typed.guide.expect("a guide without Ctrl-J");
-    assert_eq!(guide.text, "[高]");
+    assert_eq!(guide.text, "高");
     assert_eq!(
         guide.settle, None,
         "complete romaji does not change by itself"
@@ -366,7 +366,7 @@ fn e9_guide_settle(connect: Connect<'_>) {
 
     let waiting = tap(conn.as_mut(), 'k');
     let held = waiting.guide.expect("the last guide while the k waits");
-    assert_eq!(held.text, "[高]", "kept, not the letters");
+    assert_eq!(held.text, "高", "kept, not the letters");
     let settle = held.settle.expect("a change once the typing stops");
     assert!(
         settle.after_ms > 0 && settle.after_ms <= 401,
@@ -379,7 +379,7 @@ fn e9_guide_settle(connect: Connect<'_>) {
     assert_eq!(stopped.guide, None);
     tap(conn.as_mut(), 'K');
     let again = tap(conn.as_mut(), 'o');
-    assert_eq!(again.guide.map(|g| g.text).as_deref(), Some("[高]"));
+    assert_eq!(again.guide.map(|g| g.text).as_deref(), Some("高"));
 }
 
 /// The guide and the candidate window are never in one answer

@@ -25,7 +25,7 @@ Switch the input method to Sekka. Try typing the following.
 - **Underline**: text that is not committed yet is underlined, with a dotted line while you type
   romaji and a thick solid line after converting (applications may draw it differently).
 - **The word shown before you press**: while you type romaji, the word that Ctrl-J would give right
-  now is shown in a small window near the input position, like `[日本語]`.
+  now is shown in a small window near the input position, like `日本語`.
 - **The candidate window**: it appears below the input position, or above it when there is no room.
 - **Registering a word** (Ctrl-R): the reading is shown at the input position of the application, and
   the word you are typing in a small window nearby. The first line of the window is 「登録」

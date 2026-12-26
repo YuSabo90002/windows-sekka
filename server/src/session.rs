@@ -371,13 +371,13 @@ impl Session {
     fn guide(&self) -> Option<Guide> {
         // SAFETY: `self.ctx` is a live context owned by this session; the
         // returned string is freed by `take_string`.
-        let text = take_string(unsafe { capi::sekka_context_get_live_guide(self.ctx) });
+        let text = take_string(unsafe { capi::sekka_context_get_live_guide_text(self.ctx) });
         // SAFETY: as above.
         let change = unsafe { capi::sekka_context_live_guide_change_ms(self.ctx) };
         let settle = (change > 0).then(|| GuideSettle {
             after_ms: u32::try_from(change).unwrap_or(0),
             // SAFETY: as above.
-            text: take_string(unsafe { capi::sekka_context_get_settled_guide(self.ctx) }),
+            text: take_string(unsafe { capi::sekka_context_get_settled_guide_text(self.ctx) }),
         });
         if text.is_empty() && !settle.as_ref().is_some_and(|s| !s.text.is_empty()) {
             return None;

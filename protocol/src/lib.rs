@@ -159,8 +159,8 @@ pub struct CandidatePage {
 /// The real-time guide, and what it becomes when the typing stops
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Guide {
-    /// sekka_context_get_live_guide: the guide text now, as libsekka gives it
-    /// (for example `"[漢字]"`); empty when nothing is shown until `settle`
+    /// sekka_context_get_live_guide_text: the guide text now, as libsekka gives it
+    /// (for example `"漢字"`); empty when nothing is shown until `settle`
     pub text: String,
     /// new in version 8: the change that comes without a key, while a
     /// consonant waits for its vowel; `None` when the guide stays as it is
@@ -173,7 +173,7 @@ pub struct GuideSettle {
     /// sekka_context_live_guide_change_ms: the milliseconds from the answer
     /// until the change
     pub after_ms: u32,
-    /// sekka_context_get_settled_guide: what the guide shows then; empty when
+    /// sekka_context_get_settled_guide_text: what the guide shows then; empty when
     /// it goes away
     pub text: String,
 }
@@ -447,7 +447,7 @@ mod tests {
                 state: PreeditState::Input,
                 candidates: None,
                 guide: Some(Guide {
-                    text: "[𠮟る]".to_string(),
+                    text: "𠮟る".to_string(),
                     settle: Some(GuideSettle {
                         after_ms: 399,
                         text: String::new(),
