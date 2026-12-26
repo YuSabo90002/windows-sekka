@@ -36,5 +36,5 @@ embed-resource = "3.0.12"
 [dev-dependencies]
 # The tests run the TIP's decisions against a real server and write a small
 # master dictionary for it; the TIP itself links neither.
-sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.20.0" }
+sekka = { git = "https://github.com/YuSabo90002/libsekka", tag = "v0.21.0" }
 sekka-server = { path = "../server" }
