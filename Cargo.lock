@@ -279,7 +279,7 @@ dependencies = [
 
 [[package]]
 name = "sekka-config"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "sekka",
  "serde",
@@ -288,14 +288,14 @@ dependencies = [
 
 [[package]]
 name = "sekka-imm-probe"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "windows",
 ]
 
 [[package]]
 name = "sekka-protocol"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -304,7 +304,7 @@ dependencies = [
 
 [[package]]
 name = "sekka-server"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "sekka",
  "sekka-config",
@@ -314,7 +314,7 @@ dependencies = [
 
 [[package]]
 name = "sekka-settings"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "embed-resource",
  "sekka",
@@ -325,7 +325,7 @@ dependencies = [
 
 [[package]]
 name = "sekka-testsupport"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "sekka-protocol",
  "windows",
@@ -333,7 +333,7 @@ dependencies = [
 
 [[package]]
 name = "sekka-tip"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "embed-resource",
  "sekka",
@@ -345,7 +345,7 @@ dependencies = [
 
 [[package]]
 name = "sekka-tsf-testhost"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "sekka-protocol",
  "sekka-tip",
